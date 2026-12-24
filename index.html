@@ -1,0 +1,2309 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#2F6F4E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="家居庫存管家" />
+  <title>家居庫存管家</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232F6F4E'/%3E%3Cpath d='M16 30L32 16l16 14v20H16z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M25 50V36h14v14' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #F3F6F3;
+      --surface: #FFFFFF;
+      --surface-soft: #EBF1EC;
+      --border: #D5E0D7;
+      --text: #1F2D24;
+      --text-muted: #54665A;
+      --primary: #2F6F4E;
+      --primary-hover: #24573D;
+      --primary-soft: #E1EFE6;
+      --warn: #B8661E;
+      --warn-soft: #FDF2E6;
+      --danger: #B33E3E;
+      --danger-soft: #FCECEC;
+      --ok: #26734D;
+      --ok-soft: #E3F5EB;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 10px rgba(31, 45, 36, 0.06);
+      --nav-h: 68px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    body {
+      padding-bottom: calc(var(--nav-h) + 28px + env(safe-area-inset-bottom));
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(243, 246, 243, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      padding-top: calc(12px + env(safe-area-inset-top));
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #8B9B90;
+    }
+
+    .sync-pill.online { background: var(--ok-soft); border-color: #B4DEC6; color: var(--ok); }
+    .sync-pill.online .sync-dot { background: #1E9E5A; }
+    .sync-pill.connecting { background: var(--warn-soft); border-color: #F0D0AD; color: var(--warn); }
+    .sync-pill.connecting .sync-dot { background: #D9822B; }
+    .sync-pill.error { background: var(--danger-soft); border-color: #EBC0C0; color: var(--danger); }
+    .sync-pill.error .sync-dot { background: #CC4444; }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 14px 20px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .banner {
+      background: var(--warn-soft);
+      border: 1px solid #ECC9A3;
+      color: #7D4412;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+
+    .banner.hidden { display: none; }
+
+    .banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 420px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      text-align: left;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s, border-color 0.12s;
+    }
+
+    .stat-card:active { transform: scale(0.98); }
+    .stat-card.selected { border-color: var(--primary); background: var(--primary-soft); }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-card.warn .stat-val { color: var(--warn); }
+    .stat-card.danger .stat-val { color: var(--danger); }
+
+    .search-row {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-row input {
+      width: 100%;
+      padding: 12px 42px 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    .search-row input:focus { border-color: var(--primary); }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.show { display: flex; }
+
+    .chip-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 8px;
+      scrollbar-width: none;
+    }
+
+    .chip-strip::-webkit-scrollbar { display: none; }
+
+    .chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .items-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 900px) {
+      .items-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card.is-low { border-left: 4px solid var(--warn); }
+    .item-card.is-expired { border-left: 4px solid var(--danger); }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .item-title-wrap { min-width: 0; flex: 1; }
+
+    .item-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 4px;
+      word-break: break-word;
+    }
+
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+
+    .tag.low { background: var(--warn-soft); color: var(--warn); }
+    .tag.expired { background: var(--danger-soft); color: var(--danger); }
+    .tag.soon { background: var(--warn-soft); color: var(--warn); }
+
+    .edit-btn {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .item-note {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .item-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 4px;
+      border-top: 1px dashed #E1EAE2;
+    }
+
+    .qty-info {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      padding: 4px;
+    }
+
+    .step-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      line-height: 1;
+    }
+
+    .step-btn:active { background: var(--primary-soft); }
+
+    .qty-display {
+      min-width: 56px;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .panel h2 {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .panel p.desc {
+      margin: 0 0 12px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #FAFCFA;
+      font-size: 0.96rem;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      font-weight: 700;
+      min-height: 44px;
+      transition: background 0.12s, transform 0.08s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-whatsapp { background: #1F8A52; color: #fff; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #EBC0C0; }
+    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.84rem; }
+    .btn-block { width: 100%; }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .manual-add-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .manual-add-row input[type="text"] {
+      flex: 1 1 160px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #FAFCFA;
+    }
+
+    .manual-add-row input[type="number"] {
+      width: 78px;
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #FAFCFA;
+      text-align: center;
+    }
+
+    .restock-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .restock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: #F9FBF9;
+      border: 1px solid var(--border);
+    }
+
+    .restock-info { min-width: 0; flex: 1; }
+    .restock-name { font-weight: 700; word-break: break-word; }
+    .restock-sub { font-size: 0.82rem; color: var(--text-muted); }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .photo-preview {
+      margin-top: 10px;
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: none;
+      object-fit: contain;
+      background: #F7FAF7;
+    }
+
+    .photo-preview.show { display: block; }
+
+    .parse-preview {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .parse-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #F9FBF9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      flex-wrap: wrap;
+    }
+
+    .parse-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .parse-row .p-name {
+      flex: 1 1 120px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .parse-row .p-qty {
+      width: 62px;
+      padding: 6px 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+      background: #fff;
+    }
+
+    .parse-row .p-unit {
+      width: 64px;
+      padding: 6px 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .parse-row select {
+      padding: 6px 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.85rem;
+    }
+
+    .error-box {
+      background: var(--danger-soft);
+      border: 1px solid #EBC0C0;
+      color: var(--danger);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+      display: none;
+      word-break: break-word;
+    }
+
+    .error-box.show { display: block; }
+
+    .ok-box {
+      background: var(--ok-soft);
+      border: 1px solid #B4DEC6;
+      color: var(--ok);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .ok-box.show { display: block; }
+
+    .hint-text {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: #F9FBF9;
+    }
+
+    summary {
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 2rem;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(47, 111, 78, 0.34);
+      z-index: 25;
+    }
+
+    .fab.hidden { display: none; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      position: relative;
+    }
+
+    .nav-btn.active { color: var(--primary); }
+
+    .nav-badge {
+      position: absolute;
+      top: 7px;
+      right: calc(50% - 22px);
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-badge.show { display: flex; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 28, 20, 0.46);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 0;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 30px rgba(0, 0, 0, 0.16);
+    }
+
+    @media (min-width: 600px) {
+      .modal { border-radius: 20px; padding: 20px; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 { margin: 0; font-size: 1.15rem; }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 1.25rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + 22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: #1F2D24;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20h14V9.5"></path>
+            <path d="M9 20v-6h6v6"></path>
+          </svg>
+        </div>
+        <h1>家居庫存管家</h1>
+      </div>
+      <button type="button" id="sync-status-btn" class="sync-pill" aria-label="前往同步設定">
+        <span class="sync-dot"></span>
+        <span id="sync-status-text">本機模式</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 庫存 -->
+    <section id="view-inventory" class="view active">
+      <div id="cloud-empty-banner" class="banner hidden">
+        <div id="cloud-empty-msg">雲端目前未有物品，你想將本機現有物品上載到家庭雲端，定係清空示範物品？</div>
+        <div class="banner-actions">
+          <button type="button" id="btn-upload-local" class="btn btn-primary btn-sm">將本機物品上載雲端</button>
+          <button type="button" id="btn-clear-sample" class="btn btn-secondary btn-sm">只清空示範物品</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <button type="button" class="stat-card selected" data-status-filter="all">
+          <div class="stat-label">全部品項</div>
+          <div class="stat-val" id="stat-total">0</div>
+        </button>
+        <button type="button" class="stat-card warn" data-status-filter="low">
+          <div class="stat-label">低庫存</div>
+          <div class="stat-val" id="stat-low">0</div>
+        </button>
+        <button type="button" class="stat-card warn" data-status-filter="soon">
+          <div class="stat-label">7日內到期</div>
+          <div class="stat-val" id="stat-soon">0</div>
+        </button>
+        <button type="button" class="stat-card danger" data-status-filter="expired">
+          <div class="stat-label">已過期</div>
+          <div class="stat-val" id="stat-expired">0</div>
+        </button>
+      </div>
+
+      <div class="search-row">
+        <input type="search" id="search-input" placeholder="搜尋物品名稱、擺放位置或備註..." />
+        <button type="button" id="search-clear" class="search-clear" aria-label="清除搜尋">×</button>
+      </div>
+
+      <div id="category-strip" class="chip-strip"></div>
+
+      <div id="items-grid" class="items-grid"></div>
+    </section>
+
+    <!-- 補貨清單 -->
+    <section id="view-restock" class="view">
+      <div class="panel">
+        <h2>補貨清單</h2>
+        <p class="desc">自動彙整「低庫存」同「已過期 / 7日內到期」物品，亦可手動加想買嘅嘢。</p>
+        <div class="manual-add-row">
+          <input type="text" id="manual-restock-name" placeholder="手動新增要買物品（例如：雞蛋）" />
+          <input type="number" id="manual-restock-qty" min="1" step="1" value="1" aria-label="數量" />
+          <button type="button" id="btn-add-manual-restock" class="btn btn-primary btn-sm">加入</button>
+        </div>
+        <div class="btn-group">
+          <button type="button" id="btn-share-whatsapp" class="btn btn-whatsapp">WhatsApp 傳送清單</button>
+          <button type="button" id="btn-copy-restock" class="btn btn-secondary">複製純文字</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>待補貨／要留意項目</h2>
+        <div id="restock-list" class="restock-list"></div>
+      </div>
+    </section>
+
+    <!-- 批量匯入 / 拍照 -->
+    <section id="view-import" class="view">
+      <div class="panel">
+        <h2>拍照 / 收據匯入</h2>
+        <p class="desc">可以影低雪櫃、乾糧櫃或超市收據；免設定用法係撳「複製辨識指令」去 Gemini 上載張相，拎返文字清單再貼落下面批量入庫。</p>
+        <div class="field">
+          <input type="file" id="photo-input" accept="image/*" capture="environment" />
+          <img id="photo-preview" class="photo-preview" alt="相片預覽" />
+        </div>
+        <div class="btn-group">
+          <button type="button" id="btn-copy-prompt" class="btn btn-secondary btn-sm">複製辨識指令（免費免 API）</button>
+        </div>
+
+        <details style="margin-top: 12px;">
+          <summary>進階：自備 Gemini API Key 直接辨識相片</summary>
+          <p class="hint-text">API Key 只會儲存在你呢部手機嘅瀏覽器本機空間，不會上載至 GitHub 或 Firestore。</p>
+          <div class="field" style="margin-top: 10px;">
+            <label for="gemini-key-input">Gemini API Key</label>
+            <input type="password" id="gemini-key-input" placeholder="貼上你的 Google AI Studio API Key" />
+          </div>
+          <div class="field">
+            <label for="gemini-model-input">模型名稱（可按 Google AI Studio 當前可用型號填寫）</label>
+            <input type="text" id="gemini-model-input" placeholder="例如：gemini-2.5-flash" />
+          </div>
+          <div class="btn-group">
+            <button type="button" id="btn-save-gemini" class="btn btn-secondary btn-sm">儲存 API 設定</button>
+            <button type="button" id="btn-ai-scan" class="btn btn-primary btn-sm">辨識以上相片</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="panel">
+        <h2>貼上清單批量入庫</h2>
+        <p class="desc">每行一件物品，支援例如：<br />「維他奶低糖 6包」「鮮奶 2盒 2026-12-30」「Tempo 盒裝紙巾 x3」</p>
+        <div class="field">
+          <textarea id="bulk-textarea" rows="5" placeholder="每行輸入一件物品..."></textarea>
+        </div>
+        <div class="btn-group">
+          <button type="button" id="btn-parse-bulk" class="btn btn-primary">解析並預覽</button>
+          <button type="button" id="btn-clear-bulk" class="btn btn-secondary">清空</button>
+        </div>
+        <div id="parse-preview-wrap" style="display:none; margin-top: 14px;">
+          <div id="parse-preview" class="parse-preview"></div>
+          <button type="button" id="btn-confirm-bulk" class="btn btn-primary btn-block" style="margin-top: 12px;">確認匯入所選物品</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 設定 -->
+    <section id="view-settings" class="view">
+      <div class="panel">
+        <h2>家庭雲端即時同步（Firebase）</h2>
+        <p class="desc">目前已內建 <strong>shek-home-inventory</strong> 專案設定。輸入你喺 Firestore Rules 設定好嘅「家庭暗號」（區分大小寫），即可同屋企人多部手機即時雙向同步。</p>
+
+        <div id="sync-error-box" class="error-box"></div>
+        <div id="sync-ok-box" class="ok-box"></div>
+
+        <div class="field">
+          <label for="family-code-input">家庭暗號（Family Code）</label>
+          <input type="text" id="family-code-input" placeholder="例如：CHAN88" autocomplete="off" />
+          <div class="hint-text">公開 GitHub 倉庫請勿寫死暗號；每部手機只需輸入一次或撳邀請連結打開，之後會自動記住。</div>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" id="btn-connect-cloud" class="btn btn-primary">連接並同步</button>
+          <button type="button" id="btn-disconnect-cloud" class="btn btn-secondary">中斷雲端（純本機）</button>
+        </div>
+
+        <div id="invite-box" style="margin-top: 14px; display: none; border-top: 1px dashed var(--border); padding-top: 12px;">
+          <div class="hint-text" style="margin-bottom: 8px;">邀請屋企人：對方一撳下面連結就會自動帶入暗號並同步（請只傳俾信賴嘅家人）。</div>
+          <div class="btn-group">
+            <button type="button" id="btn-invite-whatsapp" class="btn btn-whatsapp btn-sm">WhatsApp 傳送邀請</button>
+            <button type="button" id="btn-copy-invite" class="btn btn-secondary btn-sm">複製邀請連結</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>資料備份與還原</h2>
+        <p class="desc">所有改動都會自動儲存在本機瀏覽器。建議隔一段時間匯出 JSON 檔案作額外保險。</p>
+        <div class="btn-group">
+          <button type="button" id="btn-export-json" class="btn btn-secondary">匯出 JSON 備份</button>
+          <label class="btn btn-secondary" for="import-json-input" style="cursor:pointer;">匯入 JSON 備份</label>
+          <input type="file" id="import-json-input" accept="application/json,.json" style="display:none;" />
+        </div>
+        <div class="btn-group" style="margin-top: 10px;">
+          <button type="button" id="btn-reset-sample" class="btn btn-secondary btn-sm">重新載入示範物品</button>
+          <button type="button" id="btn-clear-all" class="btn btn-danger btn-sm">清空全部資料</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <details>
+          <summary>進階：覆寫 Firebase 設定（通常唔使改）</summary>
+          <p class="hint-text">目前使用專案：<strong id="current-project-id">shek-home-inventory</strong></p>
+          <div class="field" style="margin-top: 8px;">
+            <label for="firebase-override-input">貼上新的 firebaseConfig（支援 JS 片段或 JSON）</label>
+            <textarea id="firebase-override-input" rows="5" placeholder='const firebaseConfig = { apiKey: "...", projectId: "..." };'></textarea>
+          </div>
+          <div class="btn-group">
+            <button type="button" id="btn-save-fb-override" class="btn btn-primary btn-sm">套用並重連</button>
+            <button type="button" id="btn-reset-fb-override" class="btn btn-secondary btn-sm">恢復預設專案</button>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <button type="button" id="fab-add" class="fab" aria-label="新增物品">+</button>
+
+  <nav class="bottom-nav" aria-label="主導覽列">
+    <button type="button" class="nav-btn active" data-tab="inventory">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 4v16"></path></svg>
+      <span>庫存</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="restock">
+      <span id="restock-badge" class="nav-badge">0</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"></circle><circle cx="17" cy="20" r="1.5"></circle><path d="M3 4h2l2.4 11h10.8l2-8H6.5"></path></svg>
+      <span>補貨</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="import">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h4l2-2h4l2 2h4v12H4z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+      <span>匯入</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="settings">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      <span>設定</span>
+    </button>
+  </nav>
+
+  <!-- 新增 / 編輯 Modal -->
+  <div id="item-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">新增物品</h3>
+        <button type="button" id="modal-close-btn" class="close-btn" aria-label="關閉">×</button>
+      </div>
+      <form id="item-form">
+        <input type="hidden" id="f-id" />
+        <div class="field">
+          <label for="f-name">物品名稱 *</label>
+          <input type="text" id="f-name" required placeholder="例如：維他奶低糖豆奶" />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="f-category">分類</label>
+            <select id="f-category">
+              <option value="食物飲品">🍜 食物飲品</option>
+              <option value="冷凍雪櫃">🧊 冷凍雪櫃</option>
+              <option value="廚房調味">🧂 廚房調味</option>
+              <option value="日用清潔">🧻 日用清潔</option>
+              <option value="個人護理">🧴 個人護理</option>
+              <option value="醫藥其他">📦 醫藥其他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-location">擺放位置</label>
+            <input type="text" id="f-location" placeholder="例如：雪櫃上格" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="f-qty">現有數量</label>
+            <input type="number" id="f-qty" min="0" step="0.5" value="1" required />
+          </div>
+          <div class="field">
+            <label for="f-unit">單位</label>
+            <input type="text" id="f-unit" value="件" placeholder="包／盒／支／罐" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="f-min">低庫存提醒（≤ 此數）</label>
+            <input type="number" id="f-min" min="0" step="1" value="1" />
+          </div>
+          <div class="field">
+            <label for="f-expiry">到期日（選填）</label>
+            <input type="date" id="f-expiry" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-note">備註（選填）</label>
+          <input type="text" id="f-note" placeholder="例如：開咗封、優惠裝、百佳買" />
+        </div>
+        <div class="btn-group" style="margin-top: 14px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">儲存物品</button>
+          <button type="button" id="btn-delete-item" class="btn btn-danger" style="display:none;">刪除</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    const USER_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBvij5WB1OqqOM3atgzTRNiy1jUUkP5j2o",
+      authDomain: "shek-home-inventory.firebaseapp.com",
+      projectId: "shek-home-inventory",
+      storageBucket: "shek-home-inventory.firebasestorage.app",
+      messagingSenderId: "281959454275",
+      appId: "1:281959454275:web:6eee072409d23d7100a6f6"
+    };
+
+    const DEFAULT_FAMILY_CODE = "";
+
+    const STORAGE_KEYS = {
+      items: "hi_items_v1",
+      manual: "hi_manual_restock_v1",
+      family: "hi_family_code_v1",
+      fbOverride: "hi_firebase_override_v1",
+      geminiKey: "hi_gemini_key_v1",
+      geminiModel: "hi_gemini_model_v1"
+    };
+
+    const CATEGORIES = ["全部", "食物飲品", "冷凍雪櫃", "廚房調味", "日用清潔", "個人護理", "醫藥其他"];
+    const CAT_ICONS = {
+      "食物飲品": "🍜",
+      "冷凍雪櫃": "🧊",
+      "廚房調味": "🧂",
+      "日用清潔": "🧻",
+      "個人護理": "🧴",
+      "醫藥其他": "📦"
+    };
+
+    function createSampleItems() {
+      const now = Date.now();
+      const plusDays = (d) => {
+        const dt = new Date();
+        dt.setDate(dt.getDate() + d);
+        return formatDateLocal(dt);
+      };
+      return [
+        { id: "sample-1", name: "維他奶低糖豆奶", category: "食物飲品", location: "雪櫃門", qty: 4, minQty: 2, unit: "盒", expiryDate: plusDays(45), note: "示範物品", isSample: true, updatedAt: now },
+        { id: "sample-2", name: "嘉頓生命麵包", category: "食物飲品", location: "餐桌架", qty: 1, minQty: 1, unit: "袋", expiryDate: plusDays(3), note: "示範物品", isSample: true, updatedAt: now },
+        { id: "sample-3", name: "金象牌頂上茉莉香米 5kg", category: "廚房調味", location: "廚櫃底", qty: 1, minQty: 1, unit: "包", expiryDate: "", note: "示範物品", isSample: true, updatedAt: now },
+        { id: "sample-4", name: "Tempo 盒裝紙巾", category: "日用清潔", location: "客廳櫃", qty: 2, minQty: 2, unit: "盒", expiryDate: "", note: "示範物品", isSample: true, updatedAt: now },
+        { id: "sample-5", name: "威露士洗手液", category: "個人護理", location: "浴室架", qty: 1, minQty: 1, unit: "支", expiryDate: "", note: "示範物品", isSample: true, updatedAt: now }
+      ];
+    }
+
+    const state = {
+      items: [],
+      manualRestock: [],
+      category: "全部",
+      statusFilter: "all",
+      search: "",
+      activeTab: "inventory",
+      familyCode: "",
+      cloudMode: "local", // local | connecting | online | error
+      cloudError: "",
+      fbModules: null,
+      fbApp: null,
+      fbAuth: null,
+      fbDb: null,
+      unsubItems: null,
+      unsubRestock: null,
+      cloudItemsEmptyBanner: false,
+      parsedCandidates: [],
+      photoBase64: "",
+      photoMime: "image/jpeg"
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function genId(prefix = "it") {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function formatDateLocal(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function getExpiryInfo(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const target = new Date(y, m - 1, d);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const diffDays = Math.round((target - today) / 86400000);
+      if (diffDays < 0) return { type: "expired", label: `已過期 ${Math.abs(diffDays)} 日`, diffDays };
+      if (diffDays === 0) return { type: "soon", label: "今日到期", diffDays };
+      if (diffDays <= 7) return { type: "soon", label: `${diffDays} 日後到期`, diffDays };
+      return { type: "ok", label: `到期：${dateStr}`, diffDays };
+    }
+
+    function isLowStock(item) {
+      const q = Number(item.qty) || 0;
+      const min = Number(item.minQty) || 0;
+      return q <= min;
+    }
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch {
+        showToast("瀏覽器本機空間已滿，建議匯出 JSON 備份");
+      }
+    }
+
+    function persistLocal() {
+      saveJson(STORAGE_KEYS.items, state.items);
+      saveJson(STORAGE_KEYS.manual, state.manualRestock);
+    }
+
+    function getActiveFirebaseConfig() {
+      const override = loadJson(STORAGE_KEYS.fbOverride, null);
+      if (override && override.apiKey && override.projectId) return override;
+      return USER_FIREBASE_CONFIG;
+    }
+
+    function sanitizeItemForCloud(item) {
+      return {
+        id: String(item.id),
+        name: String(item.name || ""),
+        category: String(item.category || "醫藥其他"),
+        location: String(item.location || ""),
+        qty: Number(item.qty) || 0,
+        minQty: Number(item.minQty) || 0,
+        unit: String(item.unit || "件"),
+        expiryDate: String(item.expiryDate || ""),
+        note: String(item.note || ""),
+        updatedAt: Number(item.updatedAt) || Date.now()
+      };
+    }
+
+    function sanitizeManualForCloud(m) {
+      return {
+        id: String(m.id),
+        name: String(m.name || ""),
+        qty: Math.max(1, Number(m.qty) || 1),
+        unit: String(m.unit || "件"),
+        updatedAt: Number(m.updatedAt) || Date.now()
+      };
+    }
+
+    function translateFirebaseError(err) {
+      const code = err?.code || "";
+      const msg = err?.message || String(err || "");
+      if (code.includes("operation-not-allowed") || msg.includes("operation-not-allowed")) {
+        return "尚未開啟匿名登入：請去 Firebase Console → Authentication → Sign-in method 啟用「匿名 (Anonymous)」。";
+      }
+      if (code.includes("unauthorized-domain") || msg.includes("unauthorized-domain")) {
+        return `網域未授權：請去 Firebase Console → Authentication → Settings → Authorized domains 加入「${location.hostname}」。`;
+      }
+      if (code.includes("permission-denied") || msg.includes("permission-denied")) {
+        return "權限被拒：請檢查你輸入嘅「家庭暗號」係咪同 Firestore Rules 入面設定嘅暗號完全一致（留意大小寫）。";
+      }
+      if (code.includes("unavailable") || msg.includes("Failed to fetch") || msg.includes("network")) {
+        return "暫時連唔到 Firebase 伺服器，請檢查網絡連線。目前會先儲存在本機。";
+      }
+      return `同步失敗（${code || "錯誤"}）：${msg}`;
+    }
+
+    function updateSyncUI() {
+      const pill = document.getElementById("sync-status-btn");
+      const text = document.getElementById("sync-status-text");
+      const errBox = document.getElementById("sync-error-box");
+      const okBox = document.getElementById("sync-ok-box");
+      const inviteBox = document.getElementById("invite-box");
+
+      pill.classList.remove("online", "connecting", "error");
+      if (state.cloudMode === "online") {
+        pill.classList.add("online");
+        text.textContent = "雲端同步中";
+        errBox.classList.remove("show");
+        okBox.textContent = `已即時連接家庭暗號「${state.familyCode}」，改動會自動同步到所有已配對手機。`;
+        okBox.classList.add("show");
+        inviteBox.style.display = "block";
+      } else if (state.cloudMode === "connecting") {
+        pill.classList.add("connecting");
+        text.textContent = "連線中...";
+        errBox.classList.remove("show");
+        okBox.classList.remove("show");
+        inviteBox.style.display = "none";
+      } else if (state.cloudMode === "error") {
+        pill.classList.add("error");
+        text.textContent = "同步錯誤";
+        errBox.textContent = state.cloudError;
+        errBox.classList.add("show");
+        okBox.classList.remove("show");
+        inviteBox.style.display = state.familyCode ? "block" : "none";
+      } else {
+        text.textContent = "本機模式";
+        errBox.classList.remove("show");
+        okBox.classList.remove("show");
+        inviteBox.style.display = "none";
+      }
+
+      const cfg = getActiveFirebaseConfig();
+      document.getElementById("current-project-id").textContent = cfg.projectId || "未設定";
+    }
+
+    function detachCloudListeners() {
+      if (state.unsubItems) { state.unsubItems(); state.unsubItems = null; }
+      if (state.unsubRestock) { state.unsubRestock(); state.unsubRestock = null; }
+    }
+
+    async function loadFirebaseModules() {
+      if (state.fbModules) return state.fbModules;
+      const base = "https://www.gstatic.com/firebasejs/10.12.2";
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import(`${base}/firebase-app.js`),
+        import(`${base}/firebase-auth.js`),
+        import(`${base}/firebase-firestore.js`)
+      ]);
+      state.fbModules = { appMod, authMod, fsMod };
+      return state.fbModules;
+    }
+
+    async function connectCloud(familyCode, showNotify = true) {
+      const code = String(familyCode || "").trim();
+      if (!code) {
+        showToast("請先輸入家庭暗號");
+        return;
+      }
+      const cfg = getActiveFirebaseConfig();
+      if (!cfg || !cfg.apiKey || !cfg.projectId) {
+        state.cloudMode = "error";
+        state.cloudError = "未找到有效 Firebase 設定。";
+        updateSyncUI();
+        return;
+      }
+
+      detachCloudListeners();
+      state.familyCode = code;
+      localStorage.setItem(STORAGE_KEYS.family, code);
+      document.getElementById("family-code-input").value = code;
+      state.cloudMode = "connecting";
+      state.cloudError = "";
+      updateSyncUI();
+
+      try {
+        const { appMod, authMod, fsMod } = await loadFirebaseModules();
+        const appName = `hi_${cfg.projectId}`;
+        const existing = appMod.getApps().find((a) => a.name === appName);
+        const app = existing || appMod.initializeApp(cfg, appName);
+        const auth = authMod.getAuth(app);
+        const db = fsMod.getFirestore(app);
+        state.fbApp = app;
+        state.fbAuth = auth;
+        state.fbDb = db;
+
+        if (!auth.currentUser) {
+          await authMod.signInAnonymously(auth);
+        }
+
+        const itemsCol = fsMod.collection(db, "families", code, "items");
+        const restockCol = fsMod.collection(db, "families", code, "restock");
+        let firstItemsLoad = true;
+
+        state.unsubItems = fsMod.onSnapshot(itemsCol, (snap) => {
+          const cloudItems = [];
+          snap.forEach((d) => cloudItems.push(d.data()));
+          if (firstItemsLoad) {
+            firstItemsLoad = false;
+            if (cloudItems.length === 0 && state.items.length > 0) {
+              state.cloudItemsEmptyBanner = true;
+            } else {
+              state.cloudItemsEmptyBanner = false;
+              state.items = cloudItems;
+              persistLocal();
+            }
+          } else {
+            state.cloudItemsEmptyBanner = false;
+            state.items = cloudItems;
+            persistLocal();
+          }
+          state.cloudMode = "online";
+          state.cloudError = "";
+          updateSyncUI();
+          renderAll();
+        }, (err) => {
+          state.cloudMode = "error";
+          state.cloudError = translateFirebaseError(err);
+          updateSyncUI();
+        });
+
+        state.unsubRestock = fsMod.onSnapshot(restockCol, (snap) => {
+          const cloudRestock = [];
+          snap.forEach((d) => cloudRestock.push(d.data()));
+          if (cloudRestock.length > 0 || !state.cloudItemsEmptyBanner) {
+            state.manualRestock = cloudRestock;
+            persistLocal();
+            renderRestock();
+            updateRestockBadge();
+          }
+        }, () => {});
+
+        if (showNotify) showToast("正在連接家庭雲端...");
+      } catch (err) {
+        state.cloudMode = "error";
+        state.cloudError = translateFirebaseError(err);
+        updateSyncUI();
+        if (showNotify) showToast("雲端連線失敗，請去設定查看原因");
+      }
+    }
+
+    function disconnectCloud() {
+      detachCloudListeners();
+      state.familyCode = "";
+      state.cloudMode = "local";
+      state.cloudError = "";
+      state.cloudItemsEmptyBanner = false;
+      localStorage.removeItem(STORAGE_KEYS.family);
+      document.getElementById("family-code-input").value = "";
+      updateSyncUI();
+      renderAll();
+      showToast("已切回純本機模式");
+    }
+
+    async function pushItemCloud(item) {
+      if (state.cloudMode !== "online" || !state.fbDb || !state.familyCode) return;
+      try {
+        const { fsMod } = state.fbModules;
+        await fsMod.setDoc(fsMod.doc(state.fbDb, "families", state.familyCode, "items", item.id), sanitizeItemForCloud(item));
+      } catch (err) {
+        state.cloudMode = "error";
+        state.cloudError = translateFirebaseError(err);
+        updateSyncUI();
+        showToast("雲端寫入失敗，請檢查設定");
+      }
+    }
+
+    async function deleteItemCloud(itemId) {
+      if (state.cloudMode !== "online" || !state.fbDb || !state.familyCode) return;
+      try {
+        const { fsMod } = state.fbModules;
+        await fsMod.deleteDoc(fsMod.doc(state.fbDb, "families", state.familyCode, "items", itemId));
+      } catch (err) {
+        state.cloudMode = "error";
+        state.cloudError = translateFirebaseError(err);
+        updateSyncUI();
+      }
+    }
+
+    async function pushManualCloud(entry) {
+      if (state.cloudMode !== "online" || !state.fbDb || !state.familyCode) return;
+      try {
+        const { fsMod } = state.fbModules;
+        await fsMod.setDoc(fsMod.doc(state.fbDb, "families", state.familyCode, "restock", entry.id), sanitizeManualForCloud(entry));
+      } catch (err) {
+        state.cloudMode = "error";
+        state.cloudError = translateFirebaseError(err);
+        updateSyncUI();
+      }
+    }
+
+    async function deleteManualCloud(id) {
+      if (state.cloudMode !== "online" || !state.fbDb || !state.familyCode) return;
+      try {
+        const { fsMod } = state.fbModules;
+        await fsMod.deleteDoc(fsMod.doc(state.fbDb, "families", state.familyCode, "restock", id));
+      } catch {}
+    }
+
+    async function uploadAllLocalToCloud() {
+      if (!state.fbDb || !state.familyCode) return;
+      try {
+        const { fsMod } = state.fbModules;
+        const batch = fsMod.writeBatch(state.fbDb);
+        state.items.forEach((it) => {
+          const clean = sanitizeItemForCloud(it);
+          batch.set(fsMod.doc(state.fbDb, "families", state.familyCode, "items", clean.id), clean);
+        });
+        state.manualRestock.forEach((m) => {
+          const clean = sanitizeManualForCloud(m);
+          batch.set(fsMod.doc(state.fbDb, "families", state.familyCode, "restock", clean.id), clean);
+        });
+        await batch.commit();
+        state.cloudItemsEmptyBanner = false;
+        renderAll();
+        showToast("已將本機物品同步上雲端");
+      } catch (err) {
+        state.cloudMode = "error";
+        state.cloudError = translateFirebaseError(err);
+        updateSyncUI();
+      }
+    }
+
+    function renderCategories() {
+      const strip = document.getElementById("category-strip");
+      strip.innerHTML = CATEGORIES.map((cat) => {
+        const icon = CAT_ICONS[cat] ? `${CAT_ICONS[cat]} ` : "";
+        const active = state.category === cat ? "active" : "";
+        return `<button type="button" class="chip ${active}" data-cat="${esc(cat)}">${icon}${esc(cat)}</button>`;
+      }).join("");
+    }
+
+    function getRestockAutoItems() {
+      return state.items.filter((it) => {
+        const ex = getExpiryInfo(it.expiryDate);
+        return isLowStock(it) || (ex && (ex.type === "expired" || ex.type === "soon"));
+      });
+    }
+
+    function updateRestockBadge() {
+      const count = getRestockAutoItems().length + state.manualRestock.length;
+      const badge = document.getElementById("restock-badge");
+      badge.textContent = count > 99 ? "99+" : String(count);
+      badge.classList.toggle("show", count > 0);
+    }
+
+    function renderInventory() {
+      const banner = document.getElementById("cloud-empty-banner");
+      banner.classList.toggle("hidden", !state.cloudItemsEmptyBanner);
+
+      let lowCount = 0;
+      let soonCount = 0;
+      let expiredCount = 0;
+      state.items.forEach((it) => {
+        if (isLowStock(it)) lowCount++;
+        const ex = getExpiryInfo(it.expiryDate);
+        if (ex?.type === "expired") expiredCount++;
+        else if (ex?.type === "soon") soonCount++;
+      });
+
+      document.getElementById("stat-total").textContent = state.items.length;
+      document.getElementById("stat-low").textContent = lowCount;
+      document.getElementById("stat-soon").textContent = soonCount;
+      document.getElementById("stat-expired").textContent = expiredCount;
+
+      document.querySelectorAll(".stat-card").forEach((c) => {
+        c.classList.toggle("selected", c.dataset.statusFilter === state.statusFilter);
+      });
+
+      const q = state.search.trim().toLowerCase();
+      const filtered = state.items
+        .filter((it) => {
+          if (state.category !== "全部" && it.category !== state.category) return false;
+          const ex = getExpiryInfo(it.expiryDate);
+          if (state.statusFilter === "low" && !isLowStock(it)) return false;
+          if (state.statusFilter === "soon" && ex?.type !== "soon") return false;
+          if (state.statusFilter === "expired" && ex?.type !== "expired") return false;
+          if (q) {
+            const hay = `${it.name} ${it.location || ""} ${it.note || ""} ${it.category || ""}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      const grid = document.getElementById("items-grid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">未搵到符合條件嘅物品。<br />可以按右下角 <strong>+</strong> 新增，或去「匯入」批量加入。</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((it) => {
+        const low = isLowStock(it);
+        const ex = getExpiryInfo(it.expiryDate);
+        const cardCls = ex?.type === "expired" ? "is-expired" : (low ? "is-low" : "");
+        const tags = [];
+        tags.push(`<span class="tag">${esc(CAT_ICONS[it.category] || "📦")} ${esc(it.category)}</span>`);
+        if (it.location) tags.push(`<span class="tag">📍 ${esc(it.location)}</span>`);
+        if (low) tags.push(`<span class="tag low">低庫存</span>`);
+        if (ex) {
+          const exCls = ex.type === "expired" ? "expired" : (ex.type === "soon" ? "soon" : "");
+          tags.push(`<span class="tag ${exCls}">${esc(ex.label)}</span>`);
+        }
+
+        return `
+          <article class="item-card ${cardCls}">
+            <div class="item-top">
+              <div class="item-title-wrap">
+                <h3 class="item-name">${esc(it.name)}</h3>
+                <div class="item-meta">${tags.join("")}</div>
+              </div>
+              <button type="button" class="edit-btn" data-action="edit" data-id="${esc(it.id)}">編輯</button>
+            </div>
+            ${it.note ? `<p class="item-note">${esc(it.note)}</p>` : ""}
+            <div class="item-bottom">
+              <div class="qty-info">提醒門檻 ≤ ${esc(it.minQty)} ${esc(it.unit)}</div>
+              <div class="stepper">
+                <button type="button" class="step-btn" data-action="dec" data-id="${esc(it.id)}" aria-label="減少數量">−</button>
+                <span class="qty-display">${esc(it.qty)} ${esc(it.unit)}</span>
+                <button type="button" class="step-btn" data-action="inc" data-id="${esc(it.id)}" aria-label="增加數量">+</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderRestock() {
+      const container = document.getElementById("restock-list");
+      const autoItems = getRestockAutoItems();
+      const rows = [];
+
+      autoItems.forEach((it) => {
+        const ex = getExpiryInfo(it.expiryDate);
+        const reasons = [];
+        if (isLowStock(it)) reasons.push(`只剩 ${it.qty}${it.unit}（提醒 ≤${it.minQty}）`);
+        if (ex?.type === "expired") reasons.push(ex.label);
+        else if (ex?.type === "soon") reasons.push(ex.label);
+        const buyQty = Math.max(1, (Number(it.minQty) || 1) - (Number(it.qty) || 0) + 1);
+        rows.push(`
+          <div class="restock-row">
+            <div class="restock-info">
+              <div class="restock-name">${esc(it.name)}</div>
+              <div class="restock-sub">${esc(reasons.join(" · "))} · 建議補 ${esc(buyQty)} ${esc(it.unit)}</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-action="restock-auto" data-id="${esc(it.id)}" data-buy="${buyQty}">已買 +${buyQty}</button>
+          </div>
+        `);
+      });
+
+      state.manualRestock.forEach((m) => {
+        rows.push(`
+          <div class="restock-row">
+            <div class="restock-info">
+              <div class="restock-name">${esc(m.name)}</div>
+              <div class="restock-sub">手動項目 · 數量 ${esc(m.qty)} ${esc(m.unit || "件")}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-primary btn-sm" data-action="restock-manual-buy" data-id="${esc(m.id)}">入庫</button>
+              <button type="button" class="btn btn-danger btn-sm" data-action="restock-manual-del" data-id="${esc(m.id)}">刪除</button>
+            </div>
+          </div>
+        `);
+      });
+
+      if (rows.length === 0) {
+        container.innerHTML = `<div class="empty-state">屋企庫存充足，暫時未有需要補貨嘅項目。</div>`;
+      } else {
+        container.innerHTML = rows.join("");
+      }
+    }
+
+    function buildRestockText() {
+      const lines = ["🛒 家居補貨清單"];
+      const autoItems = getRestockAutoItems();
+      const lowItems = autoItems.filter((it) => isLowStock(it));
+      const expItems = autoItems.filter((it) => {
+        const ex = getExpiryInfo(it.expiryDate);
+        return ex && (ex.type === "expired" || ex.type === "soon");
+      });
+
+      if (lowItems.length > 0) {
+        lines.push("", "【低庫存需補貨】");
+        lowItems.forEach((it) => {
+          const buyQty = Math.max(1, (Number(it.minQty) || 1) - (Number(it.qty) || 0) + 1);
+          lines.push(`☐ ${it.name}（現有 ${it.qty}${it.unit}，建議買 ${buyQty}${it.unit}）`);
+        });
+      }
+      if (state.manualRestock.length > 0) {
+        lines.push("", "【額外要買】");
+        state.manualRestock.forEach((m) => lines.push(`☐ ${m.name} × ${m.qty}${m.unit || "件"}`));
+      }
+      if (expItems.length > 0) {
+        lines.push("", "【過期／即將到期提醒】");
+        expItems.forEach((it) => {
+          const ex = getExpiryInfo(it.expiryDate);
+          lines.push(`• ${it.name}（${ex.label}）`);
+        });
+      }
+      if (lines.length === 1) lines.push("暫時未有急需補貨嘅物品。");
+      return lines.join("\n");
+    }
+
+    function copyText(text, successMsg = "已複製到剪貼簿") {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch {
+        showToast("未能自動複製，請手動選取");
+      }
+      ta.remove();
+    }
+
+    function renderAll() {
+      renderCategories();
+      renderInventory();
+      renderRestock();
+      updateRestockBadge();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.getElementById(`view-${tab}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      document.getElementById("fab-add").classList.toggle("hidden", tab !== "inventory");
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    function openItemModal(item = null) {
+      document.getElementById("modal-title").textContent = item ? "編輯物品" : "新增物品";
+      document.getElementById("f-id").value = item ? item.id : "";
+      document.getElementById("f-name").value = item ? item.name : "";
+      document.getElementById("f-category").value = item ? item.category : "食物飲品";
+      document.getElementById("f-location").value = item ? (item.location || "") : "";
+      document.getElementById("f-qty").value = item ? item.qty : 1;
+      document.getElementById("f-unit").value = item ? (item.unit || "件") : "件";
+      document.getElementById("f-min").value = item ? (item.minQty ?? 1) : 1;
+      document.getElementById("f-expiry").value = item ? (item.expiryDate || "") : "";
+      document.getElementById("f-note").value = item ? (item.note || "") : "";
+      document.getElementById("btn-delete-item").style.display = item ? "inline-flex" : "none";
+      document.getElementById("item-modal-backdrop").classList.add("open");
+      setTimeout(() => document.getElementById("f-name").focus(), 60);
+    }
+
+    function closeItemModal() {
+      document.getElementById("item-modal-backdrop").classList.remove("open");
+    }
+
+    function adjustQty(id, delta) {
+      const it = state.items.find((x) => x.id === id);
+      if (!it) return;
+      const next = Math.max(0, Math.round(((Number(it.qty) || 0) + delta) * 10) / 10);
+      it.qty = next;
+      it.updatedAt = Date.now();
+      it.isSample = false;
+      persistLocal();
+      renderAll();
+      pushItemCloud(it);
+    }
+
+    function guessCategory(name) {
+      const s = name.toLowerCase();
+      if (/奶|芝士|乳酪|牛油|蛋|雞|豬|牛|魚|蝦|肉|菜|生果|莓|急凍|雪糕|雪藏|豆腐|丸/.test(s)) return "冷凍雪櫃";
+      if (/豉油|醬|油|鹽|糖|醋|胡椒|雞粉|蠔油|味精|香料|茄汁/.test(s)) return "廚房調味";
+      if (/紙巾|廁紙|抹手|洗衣|柔順|洗潔|清潔|漂白|垃圾袋|保鮮|百潔布|蚊/.test(s)) return "日用清潔";
+      if (/洗頭|沐浴|護髮|牙膏|牙刷|洗手|護膚|棉花|濕紙巾|衛生巾|尿片/.test(s)) return "個人護理";
+      if (/藥|維他命|保健|口罩|膠布|藥水|消毒|酒精|溫度計/.test(s)) return "醫藥其他";
+      return "食物飲品";
+    }
+
+    function parseBulkText(text) {
+      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const unitSet = "包|盒|支|罐|瓶|袋|捲|卷|排|條|個|隻|份|打|套|組|桶|件|杯|樽";
+      const results = [];
+
+      lines.forEach((raw) => {
+        let line = raw.replace(/^(?:[-*•·☐☑✓]+\s+|\d+[.)、]\s*)/, "").trim();
+        if (!line) return;
+
+        let expiryDate = "";
+        const dateMatch = line.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (dateMatch) {
+          expiryDate = `${dateMatch[1]}-${dateMatch[2].padStart(2, "0")}-${dateMatch[3].padStart(2, "0")}`;
+          line = line.replace(dateMatch[0], "").trim();
+        }
+
+        let name = line;
+        let qty = 1;
+        let unit = "件";
+
+        if (/[,，\t]/.test(line)) {
+          const parts = line.split(/[,，\t]+/).map((p) => p.trim()).filter(Boolean);
+          name = parts[0] || line;
+          if (parts[1]) {
+            const qm = parts[1].match(/^(\d+(?:\.\d+)?)\s*(.*)$/);
+            if (qm) {
+              qty = Number(qm[1]) || 1;
+              unit = qm[2] || parts[2] || "件";
+            }
+          }
+          if (parts[2] && !parts[1]?.match(/[a-z\u4e00-\u9fff]/i)) unit = parts[2];
+        } else {
+          const multMatch = line.match(new RegExp(`[xX×*]\\s*(\\d+(?:\\.\\d+)?)\\s*(${unitSet})?$`));
+          const tailUnitMatch = line.match(new RegExp(`\\s+(\\d+(?:\\.\\d+)?)\\s*(${unitSet})$`));
+          const tailNumMatch = line.match(/\s+(\d+(?:\.\d+)?)$/);
+          if (multMatch) {
+            qty = Number(multMatch[1]) || 1;
+            unit = multMatch[2] || "件";
+            name = line.slice(0, multMatch.index).trim();
+          } else if (tailUnitMatch) {
+            qty = Number(tailUnitMatch[1]) || 1;
+            unit = tailUnitMatch[2] || "件";
+            name = line.slice(0, tailUnitMatch.index).trim();
+          } else if (tailNumMatch) {
+            qty = Number(tailNumMatch[1]) || 1;
+            name = line.slice(0, tailNumMatch.index).trim();
+          }
+        }
+
+        if (!name) name = line;
+        results.push({
+          checked: true,
+          name,
+          qty,
+          unit,
+          category: guessCategory(name),
+          expiryDate
+        });
+      });
+
+      return results;
+    }
+
+    function renderParsePreview() {
+      const wrap = document.getElementById("parse-preview-wrap");
+      const list = document.getElementById("parse-preview");
+      if (state.parsedCandidates.length === 0) {
+        wrap.style.display = "none";
+        return;
+      }
+      wrap.style.display = "block";
+      list.innerHTML = state.parsedCandidates.map((c, idx) => `
+        <div class="parse-row" data-idx="${idx}">
+          <input type="checkbox" class="p-check" ${c.checked ? "checked" : ""} />
+          <input type="text" class="p-name" value="${esc(c.name)}" />
+          <input type="number" class="p-qty" min="0" step="0.5" value="${esc(c.qty)}" />
+          <input type="text" class="p-unit" value="${esc(c.unit)}" />
+          <select class="p-cat">
+            ${Object.keys(CAT_ICONS).map((cat) => `<option value="${esc(cat)}" ${c.category === cat ? "selected" : ""}>${esc(cat)}</option>`).join("")}
+          </select>
+        </div>
+      `).join("");
+    }
+
+    function compressImageToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("讀取相片失敗"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("載入相片失敗"));
+          img.onload = () => {
+            const maxW = 1280;
+            let { width, height } = img;
+            if (width > maxW) {
+              height = Math.round((height * maxW) / width);
+              width = maxW;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+            const base64 = dataUrl.split(",")[1];
+            resolve({ dataUrl, base64, mime: "image/jpeg" });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function parseConfigSnippet(raw) {
+      const s = raw.trim();
+      try {
+        const parsed = JSON.parse(s);
+        if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+      } catch {}
+      const keys = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"];
+      const out = {};
+      keys.forEach((k) => {
+        const m = s.match(new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`));
+        if (m) out[k] = m[1];
+      });
+      return (out.apiKey && out.projectId) ? out : null;
+    }
+
+    function getInviteUrl() {
+      const url = new URL(location.href);
+      url.search = "";
+      url.hash = "";
+      url.searchParams.set("family", state.familyCode);
+      return url.toString();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById("sync-status-btn").addEventListener("click", () => switchTab("settings"));
+      document.getElementById("fab-add").addEventListener("click", () => openItemModal(null));
+
+      document.getElementById("category-strip").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-cat]");
+        if (!btn) return;
+        state.category = btn.dataset.cat;
+        renderCategories();
+        renderInventory();
+      });
+
+      document.querySelectorAll(".stat-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          state.statusFilter = card.dataset.statusFilter;
+          renderInventory();
+        });
+      });
+
+      const searchInput = document.getElementById("search-input");
+      const searchClear = document.getElementById("search-clear");
+      searchInput.addEventListener("input", () => {
+        state.search = searchInput.value;
+        searchClear.classList.toggle("show", state.search.length > 0);
+        renderInventory();
+      });
+      searchClear.addEventListener("click", () => {
+        state.search = "";
+        searchInput.value = "";
+        searchClear.classList.remove("show");
+        renderInventory();
+      });
+
+      document.getElementById("items-grid").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const { action, id } = btn.dataset;
+        if (action === "dec") adjustQty(id, -1);
+        else if (action === "inc") adjustQty(id, 1);
+        else if (action === "edit") {
+          const item = state.items.find((x) => x.id === id);
+          if (item) openItemModal(item);
+        }
+      });
+
+      document.getElementById("btn-upload-local").addEventListener("click", uploadAllLocalToCloud);
+      document.getElementById("btn-clear-sample").addEventListener("click", () => {
+        state.items = state.items.filter((x) => !x.isSample);
+        state.cloudItemsEmptyBanner = false;
+        persistLocal();
+        renderAll();
+        showToast("已清空示範物品");
+      });
+
+      // Modal
+      document.getElementById("modal-close-btn").addEventListener("click", closeItemModal);
+      document.getElementById("item-modal-backdrop").addEventListener("click", (e) => {
+        if (e.target.id === "item-modal-backdrop") closeItemModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeItemModal();
+      });
+
+      document.getElementById("item-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("f-id").value || genId("it");
+        const name = document.getElementById("f-name").value.trim();
+        if (!name) return;
+        const item = {
+          id,
+          name,
+          category: document.getElementById("f-category").value,
+          location: document.getElementById("f-location").value.trim(),
+          qty: Math.max(0, Number(document.getElementById("f-qty").value) || 0),
+          unit: document.getElementById("f-unit").value.trim() || "件",
+          minQty: Math.max(0, Number(document.getElementById("f-min").value) || 0),
+          expiryDate: document.getElementById("f-expiry").value,
+          note: document.getElementById("f-note").value.trim(),
+          isSample: false,
+          updatedAt: Date.now()
+        };
+        const idx = state.items.findIndex((x) => x.id === id);
+        if (idx >= 0) state.items[idx] = item;
+        else state.items.unshift(item);
+        persistLocal();
+        renderAll();
+        pushItemCloud(item);
+        closeItemModal();
+        showToast(idx >= 0 ? "已更新物品" : "已新增物品");
+      });
+
+      document.getElementById("btn-delete-item").addEventListener("click", () => {
+        const id = document.getElementById("f-id").value;
+        if (!id || !confirm("確定要刪除這件物品？")) return;
+        state.items = state.items.filter((x) => x.id !== id);
+        persistLocal();
+        renderAll();
+        deleteItemCloud(id);
+        closeItemModal();
+        showToast("已刪除物品");
+      });
+
+      // Restock
+      document.getElementById("btn-add-manual-restock").addEventListener("click", () => {
+        const nameEl = document.getElementById("manual-restock-name");
+        const qtyEl = document.getElementById("manual-restock-qty");
+        const name = nameEl.value.trim();
+        if (!name) return;
+        const entry = {
+          id: genId("rs"),
+          name,
+          qty: Math.max(1, Number(qtyEl.value) || 1),
+          unit: "件",
+          updatedAt: Date.now()
+        };
+        state.manualRestock.unshift(entry);
+        nameEl.value = "";
+        qtyEl.value = "1";
+        persistLocal();
+        renderRestock();
+        updateRestockBadge();
+        pushManualCloud(entry);
+        showToast("已加入補貨清單");
+      });
+
+      document.getElementById("restock-list").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const { action, id, buy } = btn.dataset;
+        if (action === "restock-auto") {
+          adjustQty(id, Number(buy) || 1);
+          showToast("已補貨並更新庫存");
+        } else if (action === "restock-manual-del") {
+          state.manualRestock = state.manualRestock.filter((m) => m.id !== id);
+          persistLocal();
+          renderRestock();
+          updateRestockBadge();
+          deleteManualCloud(id);
+        } else if (action === "restock-manual-buy") {
+          const m = state.manualRestock.find((x) => x.id === id);
+          if (!m) return;
+          const exist = state.items.find((it) => it.name.trim().toLowerCase() === m.name.trim().toLowerCase());
+          if (exist) {
+            exist.qty = (Number(exist.qty) || 0) + (Number(m.qty) || 1);
+            exist.updatedAt = Date.now();
+            pushItemCloud(exist);
+          } else {
+            const newItem = {
+              id: genId("it"),
+              name: m.name,
+              category: guessCategory(m.name),
+              location: "",
+              qty: Number(m.qty) || 1,
+              minQty: 1,
+              unit: m.unit || "件",
+              expiryDate: "",
+              note: "由補貨清單入庫",
+              isSample: false,
+              updatedAt: Date.now()
+            };
+            state.items.unshift(newItem);
+            pushItemCloud(newItem);
+          }
+          state.manualRestock = state.manualRestock.filter((x) => x.id !== id);
+          persistLocal();
+          renderAll();
+          deleteManualCloud(id);
+          showToast("已入庫");
+        }
+      });
+
+      document.getElementById("btn-copy-restock").addEventListener("click", () => {
+        copyText(buildRestockText(), "已複製補貨清單");
+      });
+
+      document.getElementById("btn-share-whatsapp").addEventListener("click", () => {
+        const text = buildRestockText();
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+      });
+
+      // Import / Photo
+      document.getElementById("photo-input").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const compressed = await compressImageToBase64(file);
+          state.photoBase64 = compressed.base64;
+          state.photoMime = compressed.mime;
+          const img = document.getElementById("photo-preview");
+          img.src = compressed.dataUrl;
+          img.classList.add("show");
+          showToast("相片已載入");
+        } catch (err) {
+          showToast(err.message || "無法讀取相片");
+        }
+      });
+
+      document.getElementById("btn-copy-prompt").addEventListener("click", () => {
+        copyText("請辨識呢張相片入面嘅家居物品或超市收據，每行輸出一件物品，格式為：「物品名稱 數量單位」（如果有到期日請喺尾加上 YYYY-MM-DD）。唔好加多餘解說或編號。", "已複製指令，可貼去 Gemini 上載相片");
+      });
+
+      document.getElementById("btn-save-gemini").addEventListener("click", () => {
+        localStorage.setItem(STORAGE_KEYS.geminiKey, document.getElementById("gemini-key-input").value.trim());
+        localStorage.setItem(STORAGE_KEYS.geminiModel, document.getElementById("gemini-model-input").value.trim());
+        showToast("已儲存 Gemini API 設定到本機");
+      });
+
+      document.getElementById("btn-ai-scan").addEventListener("click", async () => {
+        const apiKey = document.getElementById("gemini-key-input").value.trim();
+        const model = document.getElementById("gemini-model-input").value.trim();
+        if (!state.photoBase64) return showToast("請先影相或揀選相片");
+        if (!apiKey || !model) return showToast("請先填妥 API Key 同模型名稱");
+
+        showToast("正在辨識相片...");
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: "請辨識呢張相入面所有家居食物、日用品或超市收據項目。每行只輸出一件，格式：物品名稱 數量單位 YYYY-MM-DD（冇日期就省略）。唔好加任何標題、標點編號或解說。" },
+                  { inline_data: { mime_type: state.photoMime, data: state.photoBase64 } }
+                ]
+              }]
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const out = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          if (!out.trim()) throw new Error("未辨識到物品");
+          document.getElementById("bulk-textarea").value = out.trim();
+          state.parsedCandidates = parseBulkText(out);
+          renderParsePreview();
+          showToast(`已辨識 ${state.parsedCandidates.length} 件，請核對後入庫`);
+        } catch (err) {
+          showToast(`辨識失敗（${err.message}），建議改用免費複製指令`);
+        }
+      });
+
+      document.getElementById("btn-parse-bulk").addEventListener("click", () => {
+        const raw = document.getElementById("bulk-textarea").value;
+        state.parsedCandidates = parseBulkText(raw);
+        if (state.parsedCandidates.length === 0) return showToast("未有可解析內容");
+        renderParsePreview();
+      });
+
+      document.getElementById("btn-clear-bulk").addEventListener("click", () => {
+        document.getElementById("bulk-textarea").value = "";
+        state.parsedCandidates = [];
+        renderParsePreview();
+      });
+
+      document.getElementById("parse-preview").addEventListener("input", (e) => {
+        const row = e.target.closest(".parse-row");
+        if (!row) return;
+        const c = state.parsedCandidates[Number(row.dataset.idx)];
+        if (!c) return;
+        c.checked = row.querySelector(".p-check").checked;
+        c.name = row.querySelector(".p-name").value.trim();
+        c.qty = Math.max(0, Number(row.querySelector(".p-qty").value) || 0);
+        c.unit = row.querySelector(".p-unit").value.trim() || "件";
+        c.category = row.querySelector(".p-cat").value;
+      });
+
+      document.getElementById("btn-confirm-bulk").addEventListener("click", () => {
+        const picked = state.parsedCandidates.filter((c) => c.checked && c.name);
+        if (picked.length === 0) return showToast("請至少剔選一件物品");
+        const now = Date.now();
+        picked.forEach((c, i) => {
+          const item = {
+            id: genId(`bk${i}`),
+            name: c.name,
+            category: c.category,
+            location: "",
+            qty: c.qty,
+            minQty: 1,
+            unit: c.unit || "件",
+            expiryDate: c.expiryDate || "",
+            note: "批量匯入",
+            isSample: false,
+            updatedAt: now + i
+          };
+          state.items.unshift(item);
+          pushItemCloud(item);
+        });
+        persistLocal();
+        state.parsedCandidates = [];
+        document.getElementById("bulk-textarea").value = "";
+        renderParsePreview();
+        renderAll();
+        switchTab("inventory");
+        showToast(`已成功匯入 ${picked.length} 件物品`);
+      });
+
+      // Settings
+      document.getElementById("btn-connect-cloud").addEventListener("click", () => {
+        connectCloud(document.getElementById("family-code-input").value, true);
+      });
+      document.getElementById("btn-disconnect-cloud").addEventListener("click", disconnectCloud);
+
+      document.getElementById("btn-copy-invite").addEventListener("click", () => {
+        if (!state.familyCode) return;
+        copyText(getInviteUrl(), "已複製家庭邀請連結");
+      });
+      document.getElementById("btn-invite-whatsapp").addEventListener("click", () => {
+        if (!state.familyCode) return;
+        const msg = `屋企用緊「家居庫存管家」，撳下面條連結就會自動同步我哋份庫存清單：\n${getInviteUrl()}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      });
+
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          items: state.items,
+          manualRestock: state.manualRestock
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `home-inventory-${formatDateLocal(new Date())}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(a.href);
+        showToast("已匯出 JSON 備份");
+      });
+
+      document.getElementById("import-json-input").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const incomingItems = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
+            const incomingManual = Array.isArray(parsed.manualRestock) ? parsed.manualRestock : [];
+            if (incomingItems.length === 0 && incomingManual.length === 0) throw new Error("空檔案");
+            state.items = incomingItems.map((it) => ({ ...it, id: it.id || genId("im"), isSample: false }));
+            state.manualRestock = incomingManual.map((m) => ({ ...m, id: m.id || genId("mr") }));
+            persistLocal();
+            renderAll();
+            if (state.cloudMode === "online") uploadAllLocalToCloud();
+            showToast(`已匯入 ${state.items.length} 件物品`);
+          } catch {
+            showToast("JSON 格式不正確，未能匯入");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("btn-reset-sample").addEventListener("click", () => {
+        if (!confirm("會加入 5 件香港常見示範物品，確定繼續？")) return;
+        const samples = createSampleItems();
+        state.items = [...samples, ...state.items.filter((x) => !x.isSample)];
+        persistLocal();
+        renderAll();
+        showToast("已載入示範物品");
+      });
+
+      document.getElementById("btn-clear-all").addEventListener("click", () => {
+        if (!confirm("確定要清空本機所有庫存及手動補貨清單？（若已連雲端，請留意雲端資料唔會自動刪除）")) return;
+        state.items = [];
+        state.manualRestock = [];
+        persistLocal();
+        renderAll();
+        showToast("已清空本機資料");
+      });
+
+      document.getElementById("btn-save-fb-override").addEventListener("click", () => {
+        const parsed = parseConfigSnippet(document.getElementById("firebase-override-input").value);
+        if (!parsed) return showToast("未能辨識有效 firebaseConfig（需要至少包含 apiKey 及 projectId）");
+        saveJson(STORAGE_KEYS.fbOverride, parsed);
+        showToast("已套用新 Firebase 設定");
+        updateSyncUI();
+        if (state.familyCode) connectCloud(state.familyCode, true);
+      });
+
+      document.getElementById("btn-reset-fb-override").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEYS.fbOverride);
+        document.getElementById("firebase-override-input").value = "";
+        updateSyncUI();
+        showToast("已恢復預設 shek-home-inventory");
+        if (state.familyCode) connectCloud(state.familyCode, true);
+      });
+    }
+
+    function init() {
+      const urlParams = new URLSearchParams(location.search);
+      const urlFamily = (urlParams.get("family") || "").trim();
+      const savedFamily = (localStorage.getItem(STORAGE_KEYS.family) || "").trim();
+      const targetFamily = urlFamily || savedFamily || DEFAULT_FAMILY_CODE;
+
+      const savedItems = loadJson(STORAGE_KEYS.items, null);
+      if (Array.isArray(savedItems)) {
+        state.items = savedItems;
+      } else if (!targetFamily) {
+        state.items = createSampleItems();
+        persistLocal();
+      } else {
+        state.items = [];
+      }
+      state.manualRestock = loadJson(STORAGE_KEYS.manual, []);
+
+      document.getElementById("gemini-key-input").value = localStorage.getItem(STORAGE_KEYS.geminiKey) || "";
+      document.getElementById("gemini-model-input").value = localStorage.getItem(STORAGE_KEYS.geminiModel) || "";
+
+      bindEvents();
+      renderAll();
+      updateSyncUI();
+
+      if (targetFamily) {
+        document.getElementById("family-code-input").value = targetFamily;
+        connectCloud(targetFamily, false);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
