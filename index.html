@@ -25,6 +25,8 @@
       --danger-soft: #FCECEC;
       --ok: #26734D;
       --ok-soft: #E3F5EB;
+      --info: #285C84;
+      --info-soft: #E8F2FA;
       --radius: 16px;
       --radius-sm: 10px;
       --shadow: 0 2px 10px rgba(31, 45, 36, 0.06);
@@ -129,8 +131,12 @@
 
     .sync-pill.online { background: var(--ok-soft); border-color: #B4DEC6; color: var(--ok); }
     .sync-pill.online .sync-dot { background: #1E9E5A; }
-    .sync-pill.connecting { background: var(--warn-soft); border-color: #F0D0AD; color: var(--warn); }
-    .sync-pill.connecting .sync-dot { background: #D9822B; }
+    .sync-pill.connecting,
+    .sync-pill.syncing,
+    .sync-pill.offline { background: var(--warn-soft); border-color: #F0D0AD; color: var(--warn); }
+    .sync-pill.connecting .sync-dot,
+    .sync-pill.syncing .sync-dot,
+    .sync-pill.offline .sync-dot { background: #D9822B; }
     .sync-pill.error { background: var(--danger-soft); border-color: #EBC0C0; color: var(--danger); }
     .sync-pill.error .sync-dot { background: #CC4444; }
 
@@ -237,6 +243,27 @@
 
     .search-clear.show { display: flex; }
 
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .filter-select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+
+    .filter-select:focus { border-color: var(--primary); }
+
     .chip-strip {
       display: flex;
       gap: 8px;
@@ -263,6 +290,29 @@
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
+    }
+
+    .loc-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .loc-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .loc-chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
     }
 
     .items-grid {
@@ -327,6 +377,15 @@
       font-weight: 600;
       background: var(--surface-soft);
       color: var(--text-muted);
+    }
+
+    .tag.loc-btn {
+      cursor: pointer;
+    }
+
+    .tag.loc-btn:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
     }
 
     .tag.low { background: var(--warn-soft); color: var(--warn); }
@@ -547,11 +606,32 @@
 
     .photo-preview.show { display: block; }
 
+    .merge-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .merge-toggle input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
     .parse-preview {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 8px;
     }
 
     .parse-row {
@@ -605,6 +685,25 @@
       font-size: 0.85rem;
     }
 
+    .p-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .p-badge.merge {
+      background: var(--info-soft);
+      color: var(--info);
+    }
+
+    .p-badge.new {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
     .error-box {
       background: var(--danger-soft);
       border: 1px solid #EBC0C0;
@@ -631,6 +730,19 @@
     }
 
     .ok-box.show { display: block; }
+
+    .warn-box {
+      background: var(--warn-soft);
+      border: 1px solid #ECC9A3;
+      color: var(--warn);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .warn-box.show { display: block; }
 
     .hint-text {
       font-size: 0.82rem;
@@ -849,6 +961,18 @@
         <button type="button" id="search-clear" class="search-clear" aria-label="清除搜尋">×</button>
       </div>
 
+      <div class="filter-row">
+        <select id="location-filter" class="filter-select" aria-label="按位置篩選">
+          <option value="all">📍 全部位置</option>
+        </select>
+        <select id="sort-select" class="filter-select" aria-label="排序方式">
+          <option value="expiry">⏳ 排序：到期日優先</option>
+          <option value="low">⚠️ 排序：低庫存優先</option>
+          <option value="updated">🕒 排序：最新更新</option>
+          <option value="name">🔤 排序：物品名稱</option>
+        </select>
+      </div>
+
       <div id="category-strip" class="chip-strip"></div>
 
       <div id="items-grid" class="items-grid"></div>
@@ -918,6 +1042,10 @@
           <button type="button" id="btn-clear-bulk" class="btn btn-secondary">清空</button>
         </div>
         <div id="parse-preview-wrap" style="display:none; margin-top: 14px;">
+          <label class="merge-toggle">
+            <input type="checkbox" id="bulk-auto-merge" checked />
+            <span>自動合併同名物品（直接累加數量，唔重複建卡）</span>
+          </label>
           <div id="parse-preview" class="parse-preview"></div>
           <button type="button" id="btn-confirm-bulk" class="btn btn-primary btn-block" style="margin-top: 12px;">確認匯入所選物品</button>
         </div>
@@ -928,9 +1056,10 @@
     <section id="view-settings" class="view">
       <div class="panel">
         <h2>家庭雲端即時同步（Firebase）</h2>
-        <p class="desc">目前已內建 <strong>shek-home-inventory</strong> 專案設定。輸入你喺 Firestore Rules 設定好嘅「家庭暗號」（區分大小寫），即可同屋企人多部手機即時雙向同步。</p>
+        <p class="desc">目前已內建 <strong>shek-home-inventory</strong> 專案設定，並支援<strong>離線排隊同步</strong>：收唔到訊號時可照改庫存，恢復網絡後會自動補傳。</p>
 
         <div id="sync-error-box" class="error-box"></div>
+        <div id="sync-warn-box" class="warn-box"></div>
         <div id="sync-ok-box" class="ok-box"></div>
 
         <div class="field">
@@ -1001,7 +1130,7 @@
       <span>匯入</span>
     </button>
     <button type="button" class="nav-btn" data-tab="settings">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
       <span>設定</span>
     </button>
   </nav>
@@ -1033,8 +1162,11 @@
           </div>
           <div class="field">
             <label for="f-location">擺放位置</label>
-            <input type="text" id="f-location" placeholder="例如：雪櫃上格" />
+            <input type="text" id="f-location" placeholder="輸入或撳下面快選" />
           </div>
+        </div>
+        <div class="field" style="margin-top: -6px;">
+          <div id="loc-quick-chips" class="loc-chips"></div>
         </div>
         <div class="row-2">
           <div class="field">
@@ -1088,7 +1220,9 @@
       family: "hi_family_code_v1",
       fbOverride: "hi_firebase_override_v1",
       geminiKey: "hi_gemini_key_v1",
-      geminiModel: "hi_gemini_model_v1"
+      geminiModel: "hi_gemini_model_v1",
+      sortBy: "hi_sort_by_v1",
+      pendingOps: "hi_pending_ops_v1"
     };
 
     const CATEGORIES = ["全部", "食物飲品", "冷凍雪櫃", "廚房調味", "日用清潔", "個人護理", "醫藥其他"];
@@ -1100,6 +1234,7 @@
       "個人護理": "🧴",
       "醫藥其他": "📦"
     };
+    const DEFAULT_LOCATIONS = ["雪櫃上格", "雪櫃下格", "冰格", "雪櫃門", "廚櫃", "餐桌架", "客廳櫃", "浴室架"];
 
     function createSampleItems() {
       const now = Date.now();
@@ -1111,7 +1246,7 @@
       return [
         { id: "sample-1", name: "維他奶低糖豆奶", category: "食物飲品", location: "雪櫃門", qty: 4, minQty: 2, unit: "盒", expiryDate: plusDays(45), note: "示範物品", isSample: true, updatedAt: now },
         { id: "sample-2", name: "嘉頓生命麵包", category: "食物飲品", location: "餐桌架", qty: 1, minQty: 1, unit: "袋", expiryDate: plusDays(3), note: "示範物品", isSample: true, updatedAt: now },
-        { id: "sample-3", name: "金象牌頂上茉莉香米 5kg", category: "廚房調味", location: "廚櫃底", qty: 1, minQty: 1, unit: "包", expiryDate: "", note: "示範物品", isSample: true, updatedAt: now },
+        { id: "sample-3", name: "金象牌頂上茉莉香米 5kg", category: "廚房調味", location: "廚櫃", qty: 1, minQty: 1, unit: "包", expiryDate: "", note: "示範物品", isSample: true, updatedAt: now },
         { id: "sample-4", name: "Tempo 盒裝紙巾", category: "日用清潔", location: "客廳櫃", qty: 2, minQty: 2, unit: "盒", expiryDate: "", note: "示範物品", isSample: true, updatedAt: now },
         { id: "sample-5", name: "威露士洗手液", category: "個人護理", location: "浴室架", qty: 1, minQty: 1, unit: "支", expiryDate: "", note: "示範物品", isSample: true, updatedAt: now }
       ];
@@ -1121,12 +1256,16 @@
       items: [],
       manualRestock: [],
       category: "全部",
+      locationFilter: "all",
+      sortBy: "expiry",
       statusFilter: "all",
       search: "",
       activeTab: "inventory",
       familyCode: "",
-      cloudMode: "local", // local | connecting | online | error
+      cloudMode: "local", // local | connecting | syncing | offline | online | error
       cloudError: "",
+      hasPendingWrites: false,
+      fromCache: false,
       fbModules: null,
       fbApp: null,
       fbAuth: null,
@@ -1134,6 +1273,7 @@
       unsubItems: null,
       unsubRestock: null,
       cloudItemsEmptyBanner: false,
+      pendingOps: { items: {}, restock: {} },
       parsedCandidates: [],
       photoBase64: "",
       photoMime: "image/jpeg"
@@ -1145,7 +1285,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
     function esc(str) {
@@ -1159,6 +1299,16 @@
 
     function genId(prefix = "it") {
       return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function normalizeName(name) {
+      return String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function findExistingItemByName(name) {
+      const target = normalizeName(name);
+      if (!target) return null;
+      return state.items.find((it) => normalizeName(it.name) === target) || null;
     }
 
     function formatDateLocal(d) {
@@ -1209,6 +1359,20 @@
       saveJson(STORAGE_KEYS.manual, state.manualRestock);
     }
 
+    function persistPendingOps() {
+      saveJson(STORAGE_KEYS.pendingOps, state.pendingOps);
+    }
+
+    function getPendingOpsCount() {
+      return Object.keys(state.pendingOps.items || {}).length + Object.keys(state.pendingOps.restock || {}).length;
+    }
+
+    function queuePendingOp(bucket, id, op, data = null) {
+      if (!state.pendingOps[bucket]) state.pendingOps[bucket] = {};
+      state.pendingOps[bucket][id] = op === "set" ? { op: "set", data } : { op: "delete" };
+      persistPendingOps();
+    }
+
     function getActiveFirebaseConfig() {
       const override = loadJson(STORAGE_KEYS.fbOverride, null);
       if (override && override.apiKey && override.projectId) return override;
@@ -1240,6 +1404,18 @@
       };
     }
 
+    function isNetworkError(err) {
+      const code = err?.code || "";
+      const msg = err?.message || String(err || "");
+      return !navigator.onLine
+        || code.includes("unavailable")
+        || code.includes("network-request-failed")
+        || msg.includes("Failed to fetch")
+        || msg.includes("NetworkError")
+        || msg.includes("Load failed")
+        || msg.includes("client is offline");
+    }
+
     function translateFirebaseError(err) {
       const code = err?.code || "";
       const msg = err?.message || String(err || "");
@@ -1252,8 +1428,8 @@
       if (code.includes("permission-denied") || msg.includes("permission-denied")) {
         return "權限被拒：請檢查你輸入嘅「家庭暗號」係咪同 Firestore Rules 入面設定嘅暗號完全一致（留意大小寫）。";
       }
-      if (code.includes("unavailable") || msg.includes("Failed to fetch") || msg.includes("network")) {
-        return "暫時連唔到 Firebase 伺服器，請檢查網絡連線。目前會先儲存在本機。";
+      if (isNetworkError(err)) {
+        return "目前處於離線或網絡不穩狀態，改動已暫存本機，恢復網絡後會自動同步。";
       }
       return `同步失敗（${code || "錯誤"}）：${msg}`;
     }
@@ -1262,34 +1438,46 @@
       const pill = document.getElementById("sync-status-btn");
       const text = document.getElementById("sync-status-text");
       const errBox = document.getElementById("sync-error-box");
+      const warnBox = document.getElementById("sync-warn-box");
       const okBox = document.getElementById("sync-ok-box");
       const inviteBox = document.getElementById("invite-box");
+      const qCount = getPendingOpsCount();
 
-      pill.classList.remove("online", "connecting", "error");
+      pill.classList.remove("online", "connecting", "syncing", "offline", "error");
+      errBox.classList.remove("show");
+      warnBox.classList.remove("show");
+      okBox.classList.remove("show");
+
       if (state.cloudMode === "online") {
         pill.classList.add("online");
         text.textContent = "雲端同步中";
-        errBox.classList.remove("show");
-        okBox.textContent = `已即時連接家庭暗號「${state.familyCode}」，改動會自動同步到所有已配對手機。`;
+        okBox.textContent = `已即時連接家庭暗號「${state.familyCode}」（已啟用離線排隊保護），改動會自動同步到所有已配對手機。`;
         okBox.classList.add("show");
         inviteBox.style.display = "block";
+      } else if (state.cloudMode === "syncing") {
+        pill.classList.add("syncing");
+        text.textContent = "同步上傳中...";
+        warnBox.textContent = `家庭暗號「${state.familyCode}」有改動正在排隊上傳，毋須關閉頁面，完成後會自動轉為綠燈。`;
+        warnBox.classList.add("show");
+        inviteBox.style.display = "block";
+      } else if (state.cloudMode === "offline") {
+        pill.classList.add("offline");
+        text.textContent = qCount > 0 ? `離線暫存 (${qCount})` : "離線暫存中";
+        warnBox.textContent = `目前冇網絡連線，你可以照常新增或加減庫存；一收到訊號就會自動補傳到家庭暗號「${state.familyCode}」。`;
+        warnBox.classList.add("show");
+        inviteBox.style.display = state.familyCode ? "block" : "none";
       } else if (state.cloudMode === "connecting") {
         pill.classList.add("connecting");
         text.textContent = "連線中...";
-        errBox.classList.remove("show");
-        okBox.classList.remove("show");
         inviteBox.style.display = "none";
       } else if (state.cloudMode === "error") {
         pill.classList.add("error");
         text.textContent = "同步錯誤";
         errBox.textContent = state.cloudError;
         errBox.classList.add("show");
-        okBox.classList.remove("show");
         inviteBox.style.display = state.familyCode ? "block" : "none";
       } else {
         text.textContent = "本機模式";
-        errBox.classList.remove("show");
-        okBox.classList.remove("show");
         inviteBox.style.display = "none";
       }
 
@@ -1314,6 +1502,56 @@
       return state.fbModules;
     }
 
+    function initPersistentFirestore(fsMod, app) {
+      if (state.fbDb && state.fbApp === app) return state.fbDb;
+      try {
+        return fsMod.initializeFirestore(app, {
+          localCache: fsMod.persistentLocalCache({
+            tabManager: fsMod.persistentMultipleTabManager()
+          })
+        });
+      } catch {
+        try {
+          return fsMod.initializeFirestore(app, {
+            localCache: fsMod.persistentLocalCache()
+          });
+        } catch {
+          return fsMod.getFirestore(app);
+        }
+      }
+    }
+
+    async function flushPendingOps() {
+      const count = getPendingOpsCount();
+      if (count === 0 || !state.fbDb || !state.familyCode || !state.fbAuth?.currentUser) return false;
+      try {
+        const { fsMod } = state.fbModules;
+        const batch = fsMod.writeBatch(state.fbDb);
+        Object.entries(state.pendingOps.items || {}).forEach(([id, entry]) => {
+          const ref = fsMod.doc(state.fbDb, "families", state.familyCode, "items", id);
+          if (entry.op === "set") batch.set(ref, sanitizeItemForCloud(entry.data));
+          else batch.delete(ref);
+        });
+        Object.entries(state.pendingOps.restock || {}).forEach(([id, entry]) => {
+          const ref = fsMod.doc(state.fbDb, "families", state.familyCode, "restock", id);
+          if (entry.op === "set") batch.set(ref, sanitizeManualForCloud(entry.data));
+          else batch.delete(ref);
+        });
+        state.pendingOps = { items: {}, restock: {} };
+        persistPendingOps();
+        batch.commit().catch((err) => {
+          if (!isNetworkError(err)) {
+            state.cloudMode = "error";
+            state.cloudError = translateFirebaseError(err);
+            updateSyncUI();
+          }
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
     async function connectCloud(familyCode, showNotify = true) {
       const code = String(familyCode || "").trim();
       if (!code) {
@@ -1332,6 +1570,15 @@
       state.familyCode = code;
       localStorage.setItem(STORAGE_KEYS.family, code);
       document.getElementById("family-code-input").value = code;
+
+      if (!navigator.onLine) {
+        state.cloudMode = "offline";
+        state.cloudError = "";
+        updateSyncUI();
+        if (showNotify) showToast("目前離線，改動會先暫存，有網即自動同步");
+        return;
+      }
+
       state.cloudMode = "connecting";
       state.cloudError = "";
       updateSyncUI();
@@ -1342,7 +1589,7 @@
         const existing = appMod.getApps().find((a) => a.name === appName);
         const app = existing || appMod.initializeApp(cfg, appName);
         const auth = authMod.getAuth(app);
-        const db = fsMod.getFirestore(app);
+        const db = initPersistentFirestore(fsMod, app);
         state.fbApp = app;
         state.fbAuth = auth;
         state.fbDb = db;
@@ -1351,18 +1598,29 @@
           await authMod.signInAnonymously(auth);
         }
 
+        const hadPending = await flushPendingOps();
+
         const itemsCol = fsMod.collection(db, "families", code, "items");
         const restockCol = fsMod.collection(db, "families", code, "restock");
-        let firstItemsLoad = true;
+        let waitingFirstServerSnap = true;
 
-        state.unsubItems = fsMod.onSnapshot(itemsCol, (snap) => {
+        state.unsubItems = fsMod.onSnapshot(itemsCol, { includeMetadataChanges: true }, (snap) => {
           const cloudItems = [];
           snap.forEach((d) => cloudItems.push(d.data()));
-          if (firstItemsLoad) {
-            firstItemsLoad = false;
-            if (cloudItems.length === 0 && state.items.length > 0) {
-              state.cloudItemsEmptyBanner = true;
-            } else {
+          state.hasPendingWrites = snap.metadata.hasPendingWrites;
+          state.fromCache = snap.metadata.fromCache;
+
+          if (waitingFirstServerSnap) {
+            if (!snap.metadata.fromCache) {
+              waitingFirstServerSnap = false;
+              if (cloudItems.length === 0 && state.items.length > 0 && !hadPending) {
+                state.cloudItemsEmptyBanner = true;
+              } else {
+                state.cloudItemsEmptyBanner = false;
+                state.items = cloudItems;
+                persistLocal();
+              }
+            } else if (cloudItems.length > 0) {
               state.cloudItemsEmptyBanner = false;
               state.items = cloudItems;
               persistLocal();
@@ -1372,20 +1630,31 @@
             state.items = cloudItems;
             persistLocal();
           }
-          state.cloudMode = "online";
+
+          if (!navigator.onLine) {
+            state.cloudMode = "offline";
+          } else if (state.hasPendingWrites || getPendingOpsCount() > 0) {
+            state.cloudMode = "syncing";
+          } else {
+            state.cloudMode = "online";
+          }
           state.cloudError = "";
           updateSyncUI();
           renderAll();
         }, (err) => {
-          state.cloudMode = "error";
-          state.cloudError = translateFirebaseError(err);
+          if (isNetworkError(err)) {
+            state.cloudMode = "offline";
+          } else {
+            state.cloudMode = "error";
+            state.cloudError = translateFirebaseError(err);
+          }
           updateSyncUI();
         });
 
-        state.unsubRestock = fsMod.onSnapshot(restockCol, (snap) => {
+        state.unsubRestock = fsMod.onSnapshot(restockCol, { includeMetadataChanges: true }, (snap) => {
           const cloudRestock = [];
           snap.forEach((d) => cloudRestock.push(d.data()));
-          if (cloudRestock.length > 0 || !state.cloudItemsEmptyBanner) {
+          if (cloudRestock.length > 0 || (!state.cloudItemsEmptyBanner && !snap.metadata.fromCache)) {
             state.manualRestock = cloudRestock;
             persistLocal();
             renderRestock();
@@ -1393,12 +1662,19 @@
           }
         }, () => {});
 
-        if (showNotify) showToast("正在連接家庭雲端...");
+        if (showNotify) showToast(hadPending ? "已連線並自動補傳離線改動" : "正在連接家庭雲端...");
       } catch (err) {
-        state.cloudMode = "error";
-        state.cloudError = translateFirebaseError(err);
-        updateSyncUI();
-        if (showNotify) showToast("雲端連線失敗，請去設定查看原因");
+        if (isNetworkError(err)) {
+          state.cloudMode = "offline";
+          state.cloudError = "";
+          updateSyncUI();
+          if (showNotify) showToast("目前離線，改動會先暫存，有網即自動同步");
+        } else {
+          state.cloudMode = "error";
+          state.cloudError = translateFirebaseError(err);
+          updateSyncUI();
+          if (showNotify) showToast("雲端連線失敗，請去設定查看原因");
+        }
       }
     }
 
@@ -1407,57 +1683,97 @@
       state.familyCode = "";
       state.cloudMode = "local";
       state.cloudError = "";
+      state.hasPendingWrites = false;
       state.cloudItemsEmptyBanner = false;
+      state.pendingOps = { items: {}, restock: {} };
       localStorage.removeItem(STORAGE_KEYS.family);
+      persistPendingOps();
       document.getElementById("family-code-input").value = "";
       updateSyncUI();
       renderAll();
       showToast("已切回純本機模式");
     }
 
-    async function pushItemCloud(item) {
-      if (state.cloudMode !== "online" || !state.fbDb || !state.familyCode) return;
-      try {
+    function pushItemCloud(item) {
+      if (!state.familyCode) return;
+      const clean = sanitizeItemForCloud(item);
+      if (state.fbDb && state.fbAuth?.currentUser && state.fbModules) {
         const { fsMod } = state.fbModules;
-        await fsMod.setDoc(fsMod.doc(state.fbDb, "families", state.familyCode, "items", item.id), sanitizeItemForCloud(item));
-      } catch (err) {
-        state.cloudMode = "error";
-        state.cloudError = translateFirebaseError(err);
-        updateSyncUI();
-        showToast("雲端寫入失敗，請檢查設定");
-      }
-    }
-
-    async function deleteItemCloud(itemId) {
-      if (state.cloudMode !== "online" || !state.fbDb || !state.familyCode) return;
-      try {
-        const { fsMod } = state.fbModules;
-        await fsMod.deleteDoc(fsMod.doc(state.fbDb, "families", state.familyCode, "items", itemId));
-      } catch (err) {
-        state.cloudMode = "error";
-        state.cloudError = translateFirebaseError(err);
-        updateSyncUI();
-      }
-    }
-
-    async function pushManualCloud(entry) {
-      if (state.cloudMode !== "online" || !state.fbDb || !state.familyCode) return;
-      try {
-        const { fsMod } = state.fbModules;
-        await fsMod.setDoc(fsMod.doc(state.fbDb, "families", state.familyCode, "restock", entry.id), sanitizeManualForCloud(entry));
-      } catch (err) {
-        state.cloudMode = "error";
-        state.cloudError = translateFirebaseError(err);
+        if (!navigator.onLine) {
+          state.cloudMode = "offline";
+          updateSyncUI();
+        }
+        fsMod.setDoc(fsMod.doc(state.fbDb, "families", state.familyCode, "items", clean.id), clean)
+          .catch((err) => {
+            if (isNetworkError(err)) {
+              state.cloudMode = "offline";
+            } else {
+              state.cloudMode = "error";
+              state.cloudError = translateFirebaseError(err);
+              showToast("雲端寫入失敗，請檢查設定");
+            }
+            updateSyncUI();
+          });
+      } else {
+        queuePendingOp("items", clean.id, "set", clean);
+        state.cloudMode = "offline";
         updateSyncUI();
       }
     }
 
-    async function deleteManualCloud(id) {
-      if (state.cloudMode !== "online" || !state.fbDb || !state.familyCode) return;
-      try {
+    function deleteItemCloud(itemId) {
+      if (!state.familyCode) return;
+      if (state.fbDb && state.fbAuth?.currentUser && state.fbModules) {
         const { fsMod } = state.fbModules;
-        await fsMod.deleteDoc(fsMod.doc(state.fbDb, "families", state.familyCode, "restock", id));
-      } catch {}
+        if (!navigator.onLine) {
+          state.cloudMode = "offline";
+          updateSyncUI();
+        }
+        fsMod.deleteDoc(fsMod.doc(state.fbDb, "families", state.familyCode, "items", itemId))
+          .catch((err) => {
+            if (!isNetworkError(err)) {
+              state.cloudMode = "error";
+              state.cloudError = translateFirebaseError(err);
+              updateSyncUI();
+            }
+          });
+      } else {
+        queuePendingOp("items", itemId, "delete");
+        state.cloudMode = "offline";
+        updateSyncUI();
+      }
+    }
+
+    function pushManualCloud(entry) {
+      if (!state.familyCode) return;
+      const clean = sanitizeManualForCloud(entry);
+      if (state.fbDb && state.fbAuth?.currentUser && state.fbModules) {
+        const { fsMod } = state.fbModules;
+        fsMod.setDoc(fsMod.doc(state.fbDb, "families", state.familyCode, "restock", clean.id), clean)
+          .catch((err) => {
+            if (!isNetworkError(err)) {
+              state.cloudMode = "error";
+              state.cloudError = translateFirebaseError(err);
+              updateSyncUI();
+            }
+          });
+      } else {
+        queuePendingOp("restock", clean.id, "set", clean);
+        state.cloudMode = "offline";
+        updateSyncUI();
+      }
+    }
+
+    function deleteManualCloud(id) {
+      if (!state.familyCode) return;
+      if (state.fbDb && state.fbAuth?.currentUser && state.fbModules) {
+        const { fsMod } = state.fbModules;
+        fsMod.deleteDoc(fsMod.doc(state.fbDb, "families", state.familyCode, "restock", id)).catch(() => {});
+      } else {
+        queuePendingOp("restock", id, "delete");
+        state.cloudMode = "offline";
+        updateSyncUI();
+      }
     }
 
     async function uploadAllLocalToCloud() {
@@ -1473,15 +1789,63 @@
           const clean = sanitizeManualForCloud(m);
           batch.set(fsMod.doc(state.fbDb, "families", state.familyCode, "restock", clean.id), clean);
         });
-        await batch.commit();
         state.cloudItemsEmptyBanner = false;
         renderAll();
+        await batch.commit();
         showToast("已將本機物品同步上雲端");
       } catch (err) {
-        state.cloudMode = "error";
-        state.cloudError = translateFirebaseError(err);
+        if (isNetworkError(err)) {
+          state.cloudMode = "offline";
+          showToast("目前離線，恢復網絡後會自動完成上載");
+        } else {
+          state.cloudMode = "error";
+          state.cloudError = translateFirebaseError(err);
+        }
         updateSyncUI();
       }
+    }
+
+    function getUniqueLocations() {
+      const set = new Set();
+      state.items.forEach((it) => {
+        const loc = String(it.location || "").trim();
+        if (loc) set.add(loc);
+      });
+      return Array.from(set).sort((a, b) => a.localeCompare(b, "zh-HK"));
+    }
+
+    function renderLocationFilter() {
+      const sel = document.getElementById("location-filter");
+      const locs = getUniqueLocations();
+      const hasEmpty = state.items.some((it) => !String(it.location || "").trim());
+
+      if (state.locationFilter !== "all" && state.locationFilter !== "__none__" && !locs.includes(state.locationFilter)) {
+        state.locationFilter = "all";
+      }
+
+      const opts = [`<option value="all">📍 全部位置</option>`];
+      locs.forEach((loc) => {
+        opts.push(`<option value="${esc(loc)}">📍 ${esc(loc)}</option>`);
+      });
+      if (hasEmpty) {
+        opts.push(`<option value="__none__">📍 未填位置</option>`);
+      }
+      sel.innerHTML = opts.join("");
+      sel.value = state.locationFilter;
+    }
+
+    function renderLocationQuickChips(currentVal = "") {
+      const box = document.getElementById("loc-quick-chips");
+      const existing = getUniqueLocations();
+      const merged = [...existing];
+      DEFAULT_LOCATIONS.forEach((loc) => {
+        if (!merged.includes(loc)) merged.push(loc);
+      });
+      const current = String(currentVal || "").trim();
+      box.innerHTML = merged.slice(0, 14).map((loc) => {
+        const active = current === loc ? "active" : "";
+        return `<button type="button" class="loc-chip ${active}" data-loc-pick="${esc(loc)}">${esc(loc)}</button>`;
+      }).join("");
     }
 
     function renderCategories() {
@@ -1507,6 +1871,39 @@
       badge.classList.toggle("show", count > 0);
     }
 
+    function sortItems(list) {
+      const copy = [...list];
+      if (state.sortBy === "expiry") {
+        return copy.sort((a, b) => {
+          const exA = getExpiryInfo(a.expiryDate);
+          const exB = getExpiryInfo(b.expiryDate);
+          if (exA && exB) {
+            if (exA.diffDays !== exB.diffDays) return exA.diffDays - exB.diffDays;
+          } else if (exA) {
+            return -1;
+          } else if (exB) {
+            return 1;
+          }
+          return (b.updatedAt || 0) - (a.updatedAt || 0);
+        });
+      }
+      if (state.sortBy === "low") {
+        return copy.sort((a, b) => {
+          const lowA = isLowStock(a) ? 0 : 1;
+          const lowB = isLowStock(b) ? 0 : 1;
+          if (lowA !== lowB) return lowA - lowB;
+          const gapA = (Number(a.qty) || 0) - (Number(a.minQty) || 0);
+          const gapB = (Number(b.qty) || 0) - (Number(b.minQty) || 0);
+          if (gapA !== gapB) return gapA - gapB;
+          return (b.updatedAt || 0) - (a.updatedAt || 0);
+        });
+      }
+      if (state.sortBy === "name") {
+        return copy.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "zh-HK"));
+      }
+      return copy.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    }
+
     function renderInventory() {
       const banner = document.getElementById("cloud-empty-banner");
       banner.classList.toggle("hidden", !state.cloudItemsEmptyBanner);
@@ -1530,10 +1927,15 @@
         c.classList.toggle("selected", c.dataset.statusFilter === state.statusFilter);
       });
 
+      renderLocationFilter();
+
       const q = state.search.trim().toLowerCase();
-      const filtered = state.items
-        .filter((it) => {
+      const filtered = sortItems(
+        state.items.filter((it) => {
           if (state.category !== "全部" && it.category !== state.category) return false;
+          const loc = String(it.location || "").trim();
+          if (state.locationFilter === "__none__" && loc !== "") return false;
+          if (state.locationFilter !== "all" && state.locationFilter !== "__none__" && loc !== state.locationFilter) return false;
           const ex = getExpiryInfo(it.expiryDate);
           if (state.statusFilter === "low" && !isLowStock(it)) return false;
           if (state.statusFilter === "soon" && ex?.type !== "soon") return false;
@@ -1544,11 +1946,11 @@
           }
           return true;
         })
-        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      );
 
       const grid = document.getElementById("items-grid");
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">未搵到符合條件嘅物品。<br />可以按右下角 <strong>+</strong> 新增，或去「匯入」批量加入。</div>`;
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">未搵到符合條件嘅物品。<br />可以調整篩選條件、按右下角 <strong>+</strong> 新增，或去「匯入」批量加入。</div>`;
         return;
       }
 
@@ -1558,7 +1960,9 @@
         const cardCls = ex?.type === "expired" ? "is-expired" : (low ? "is-low" : "");
         const tags = [];
         tags.push(`<span class="tag">${esc(CAT_ICONS[it.category] || "📦")} ${esc(it.category)}</span>`);
-        if (it.location) tags.push(`<span class="tag">📍 ${esc(it.location)}</span>`);
+        if (it.location) {
+          tags.push(`<button type="button" class="tag loc-btn" data-action="filter-loc" data-loc="${esc(it.location)}">📍 ${esc(it.location)}</button>`);
+        }
         if (low) tags.push(`<span class="tag low">低庫存</span>`);
         if (ex) {
           const exCls = ex.type === "expired" ? "expired" : (ex.type === "soon" ? "soon" : "");
@@ -1709,7 +2113,9 @@
       document.getElementById("f-id").value = item ? item.id : "";
       document.getElementById("f-name").value = item ? item.name : "";
       document.getElementById("f-category").value = item ? item.category : "食物飲品";
-      document.getElementById("f-location").value = item ? (item.location || "") : "";
+      const locVal = item ? (item.location || "") : (state.locationFilter !== "all" && state.locationFilter !== "__none__" ? state.locationFilter : "");
+      document.getElementById("f-location").value = locVal;
+      renderLocationQuickChips(locVal);
       document.getElementById("f-qty").value = item ? item.qty : 1;
       document.getElementById("f-unit").value = item ? (item.unit || "件") : "件";
       document.getElementById("f-min").value = item ? (item.minQty ?? 1) : 1;
@@ -1809,6 +2215,17 @@
       return results;
     }
 
+    function getMergeBadgeHtml(name) {
+      const autoMerge = document.getElementById("bulk-auto-merge").checked;
+      if (autoMerge) {
+        const existing = findExistingItemByName(name);
+        if (existing) {
+          return `<span class="p-badge merge">合併現有（原 ${esc(existing.qty)}${esc(existing.unit)}）</span>`;
+        }
+      }
+      return `<span class="p-badge new">新增物品</span>`;
+    }
+
     function renderParsePreview() {
       const wrap = document.getElementById("parse-preview-wrap");
       const list = document.getElementById("parse-preview");
@@ -1826,6 +2243,7 @@
           <select class="p-cat">
             ${Object.keys(CAT_ICONS).map((cat) => `<option value="${esc(cat)}" ${c.category === cat ? "selected" : ""}>${esc(cat)}</option>`).join("")}
           </select>
+          <span class="p-badge-slot">${getMergeBadgeHtml(c.name)}</span>
         </div>
       `).join("");
     }
@@ -1881,6 +2299,14 @@
       return url.toString();
     }
 
+    function mergeExpiryDate(oldDate, newDate) {
+      if (!newDate) return oldDate || "";
+      if (!oldDate) return newDate;
+      const todayStr = formatDateLocal(new Date());
+      if (oldDate < todayStr && newDate >= todayStr) return newDate;
+      return oldDate <= newDate ? oldDate : newDate;
+    }
+
     function bindEvents() {
       document.querySelectorAll(".nav-btn").forEach((btn) => {
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
@@ -1894,6 +2320,17 @@
         if (!btn) return;
         state.category = btn.dataset.cat;
         renderCategories();
+        renderInventory();
+      });
+
+      document.getElementById("location-filter").addEventListener("change", (e) => {
+        state.locationFilter = e.target.value;
+        renderInventory();
+      });
+
+      document.getElementById("sort-select").addEventListener("change", (e) => {
+        state.sortBy = e.target.value;
+        localStorage.setItem(STORAGE_KEYS.sortBy, state.sortBy);
         renderInventory();
       });
 
@@ -1921,13 +2358,30 @@
       document.getElementById("items-grid").addEventListener("click", (e) => {
         const btn = e.target.closest("[data-action]");
         if (!btn) return;
-        const { action, id } = btn.dataset;
+        const { action, id, loc } = btn.dataset;
         if (action === "dec") adjustQty(id, -1);
         else if (action === "inc") adjustQty(id, 1);
         else if (action === "edit") {
           const item = state.items.find((x) => x.id === id);
           if (item) openItemModal(item);
+        } else if (action === "filter-loc" && loc) {
+          state.locationFilter = state.locationFilter === loc ? "all" : loc;
+          renderInventory();
+          showToast(state.locationFilter === "all" ? "顯示全部位置" : `已篩選位置：${loc}`);
         }
+      });
+
+      document.getElementById("loc-quick-chips").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-loc-pick]");
+        if (!btn) return;
+        const picked = btn.dataset.locPick;
+        const input = document.getElementById("f-location");
+        input.value = input.value.trim() === picked ? "" : picked;
+        renderLocationQuickChips(input.value);
+      });
+
+      document.getElementById("f-location").addEventListener("input", (e) => {
+        renderLocationQuickChips(e.target.value);
       });
 
       document.getElementById("btn-upload-local").addEventListener("click", uploadAllLocalToCloud);
@@ -2026,10 +2480,11 @@
         } else if (action === "restock-manual-buy") {
           const m = state.manualRestock.find((x) => x.id === id);
           if (!m) return;
-          const exist = state.items.find((it) => it.name.trim().toLowerCase() === m.name.trim().toLowerCase());
+          const exist = findExistingItemByName(m.name);
           if (exist) {
-            exist.qty = (Number(exist.qty) || 0) + (Number(m.qty) || 1);
+            exist.qty = Math.round(((Number(exist.qty) || 0) + (Number(m.qty) || 1)) * 10) / 10;
             exist.updatedAt = Date.now();
+            exist.isSample = false;
             pushItemCloud(exist);
           } else {
             const newItem = {
@@ -2138,6 +2593,14 @@
         renderParsePreview();
       });
 
+      document.getElementById("bulk-auto-merge").addEventListener("change", () => {
+        document.querySelectorAll("#parse-preview .parse-row").forEach((row) => {
+          const nameVal = row.querySelector(".p-name").value;
+          const slot = row.querySelector(".p-badge-slot");
+          if (slot) slot.innerHTML = getMergeBadgeHtml(nameVal);
+        });
+      });
+
       document.getElementById("parse-preview").addEventListener("input", (e) => {
         const row = e.target.closest(".parse-row");
         if (!row) return;
@@ -2148,36 +2611,65 @@
         c.qty = Math.max(0, Number(row.querySelector(".p-qty").value) || 0);
         c.unit = row.querySelector(".p-unit").value.trim() || "件";
         c.category = row.querySelector(".p-cat").value;
+        if (e.target.classList.contains("p-name")) {
+          const slot = row.querySelector(".p-badge-slot");
+          if (slot) slot.innerHTML = getMergeBadgeHtml(c.name);
+        }
       });
 
       document.getElementById("btn-confirm-bulk").addEventListener("click", () => {
         const picked = state.parsedCandidates.filter((c) => c.checked && c.name);
         if (picked.length === 0) return showToast("請至少剔選一件物品");
+        const autoMerge = document.getElementById("bulk-auto-merge").checked;
         const now = Date.now();
+        let addedCount = 0;
+        let mergedCount = 0;
+        const touchedMap = new Map();
+
         picked.forEach((c, i) => {
-          const item = {
-            id: genId(`bk${i}`),
-            name: c.name,
-            category: c.category,
-            location: "",
-            qty: c.qty,
-            minQty: 1,
-            unit: c.unit || "件",
-            expiryDate: c.expiryDate || "",
-            note: "批量匯入",
-            isSample: false,
-            updatedAt: now + i
-          };
-          state.items.unshift(item);
-          pushItemCloud(item);
+          const existing = autoMerge ? findExistingItemByName(c.name) : null;
+          if (existing) {
+            existing.qty = Math.round(((Number(existing.qty) || 0) + (Number(c.qty) || 0)) * 10) / 10;
+            existing.expiryDate = mergeExpiryDate(existing.expiryDate, c.expiryDate);
+            existing.isSample = false;
+            existing.updatedAt = now + i;
+            touchedMap.set(existing.id, existing);
+            mergedCount++;
+          } else {
+            const item = {
+              id: genId(`bk${i}`),
+              name: c.name,
+              category: c.category,
+              location: "",
+              qty: c.qty,
+              minQty: 1,
+              unit: c.unit || "件",
+              expiryDate: c.expiryDate || "",
+              note: "批量匯入",
+              isSample: false,
+              updatedAt: now + i
+            };
+            state.items.unshift(item);
+            touchedMap.set(item.id, item);
+            addedCount++;
+          }
         });
+
+        touchedMap.forEach((item) => pushItemCloud(item));
         persistLocal();
         state.parsedCandidates = [];
         document.getElementById("bulk-textarea").value = "";
         renderParsePreview();
         renderAll();
         switchTab("inventory");
-        showToast(`已成功匯入 ${picked.length} 件物品`);
+
+        if (addedCount > 0 && mergedCount > 0) {
+          showToast(`已匯入：新增 ${addedCount} 件、合併 ${mergedCount} 件`);
+        } else if (mergedCount > 0) {
+          showToast(`已自動合併累加 ${mergedCount} 件現有物品`);
+        } else {
+          showToast(`已成功新增 ${addedCount} 件物品`);
+        }
       });
 
       // Settings
@@ -2227,7 +2719,7 @@
             state.manualRestock = incomingManual.map((m) => ({ ...m, id: m.id || genId("mr") }));
             persistLocal();
             renderAll();
-            if (state.cloudMode === "online") uploadAllLocalToCloud();
+            if (state.familyCode) uploadAllLocalToCloud();
             showToast(`已匯入 ${state.items.length} 件物品`);
           } catch {
             showToast("JSON 格式不正確，未能匯入");
@@ -2271,6 +2763,26 @@
         showToast("已恢復預設 shek-home-inventory");
         if (state.familyCode) connectCloud(state.familyCode, true);
       });
+
+      // 監聽網絡狀態，支援離線排隊及自動補傳
+      window.addEventListener("offline", () => {
+        if (!state.familyCode) return;
+        state.cloudMode = "offline";
+        updateSyncUI();
+        showToast("網絡中斷，已切換離線暫存模式");
+      });
+
+      window.addEventListener("online", () => {
+        if (!state.familyCode) return;
+        if (!state.fbDb || !state.fbAuth?.currentUser || !state.unsubItems || state.cloudMode === "error") {
+          connectCloud(state.familyCode, false);
+        } else {
+          flushPendingOps();
+          state.cloudMode = state.hasPendingWrites ? "syncing" : "online";
+          updateSyncUI();
+        }
+        showToast("網絡已恢復，正在自動同步...");
+      });
     }
 
     function init() {
@@ -2278,6 +2790,10 @@
       const urlFamily = (urlParams.get("family") || "").trim();
       const savedFamily = (localStorage.getItem(STORAGE_KEYS.family) || "").trim();
       const targetFamily = urlFamily || savedFamily || DEFAULT_FAMILY_CODE;
+
+      state.pendingOps = loadJson(STORAGE_KEYS.pendingOps, { items: {}, restock: {} });
+      state.sortBy = localStorage.getItem(STORAGE_KEYS.sortBy) || "expiry";
+      document.getElementById("sort-select").value = state.sortBy;
 
       const savedItems = loadJson(STORAGE_KEYS.items, null);
       if (Array.isArray(savedItems)) {
@@ -2307,4 +2823,3 @@
   </script>
 </body>
 </html>
-
