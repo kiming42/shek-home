@@ -379,15 +379,8 @@
       color: var(--text-muted);
     }
 
-    .tag.loc-btn {
-      cursor: pointer;
-    }
-
-    .tag.loc-btn:hover {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-
+    .tag.loc-btn { cursor: pointer; }
+    .tag.loc-btn:hover { background: var(--primary-soft); color: var(--primary); }
     .tag.low { background: var(--warn-soft); color: var(--warn); }
     .tag.expired { background: var(--danger-soft); color: var(--danger); }
     .tag.soon { background: var(--warn-soft); color: var(--warn); }
@@ -525,12 +518,14 @@
     }
 
     .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-secondary { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
     .btn-whatsapp { background: #1F8A52; color: #fff; }
     .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #EBC0C0; }
     .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.84rem; }
+    .btn-xs { min-height: 32px; padding: 4px 9px; font-size: 0.8rem; border-radius: 8px; }
     .btn-block { width: 100%; }
 
     .btn-group {
@@ -538,6 +533,118 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+
+    /* Custom Category Manager */
+    .cat-add-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .emoji-input {
+      width: 56px !important;
+      text-align: center;
+      padding: 10px 6px !important;
+      font-size: 1.15rem !important;
+      flex-shrink: 0;
+    }
+
+    .cat-name-input {
+      flex: 1 1 130px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #FAFCFA;
+      outline: none;
+    }
+
+    .cat-name-input:focus { border-color: var(--primary); background: #fff; }
+
+    .emoji-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .emoji-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .emoji-btn:active { background: var(--primary-soft); border-color: var(--primary); }
+
+    .cat-manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .cat-manage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: #F9FBF9;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .cat-manage-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 130px;
+    }
+
+    .cat-manage-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .cat-manage-name {
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .cat-manage-count {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .cat-manage-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .inline-cat-box {
+      display: none;
+      margin-top: -4px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      border: 1px solid #BED9C7;
+    }
+
+    .inline-cat-box.show { display: block; }
 
     .manual-add-row {
       display: flex;
@@ -694,15 +801,8 @@
       font-weight: 700;
     }
 
-    .p-badge.merge {
-      background: var(--info-soft);
-      color: var(--info);
-    }
-
-    .p-badge.new {
-      background: var(--ok-soft);
-      color: var(--ok);
-    }
+    .p-badge.merge { background: var(--info-soft); color: var(--info); }
+    .p-badge.new { background: var(--ok-soft); color: var(--ok); }
 
     .error-box {
       background: var(--danger-soft);
@@ -1083,8 +1183,26 @@
       </div>
 
       <div class="panel">
+        <h2>自訂分類管理</h2>
+        <p class="desc">新增、改名、排序或刪除分類，所有改動會自動同步到家庭雲端。刪除分類時，原本屬於該分類嘅物品會安全轉去後備分類。</p>
+
+        <div class="cat-add-row">
+          <input type="text" id="new-cat-icon" class="cat-name-input emoji-input" value="🏷️" maxlength="4" aria-label="分類圖示" />
+          <input type="text" id="new-cat-name" class="cat-name-input" placeholder="輸入新分類（例如：零食、文具）" maxlength="16" />
+          <button type="button" id="btn-add-cat" class="btn btn-primary btn-sm">新增</button>
+        </div>
+        <div id="new-cat-emoji-strip" class="emoji-strip" aria-label="快速揀選圖示"></div>
+
+        <div id="cat-manage-list" class="cat-manage-list"></div>
+
+        <div class="btn-group" style="margin-top: 12px;">
+          <button type="button" id="btn-reset-cats" class="btn btn-secondary btn-sm">恢復預設分類</button>
+        </div>
+      </div>
+
+      <div class="panel">
         <h2>資料備份與還原</h2>
-        <p class="desc">所有改動都會自動儲存在本機瀏覽器。建議隔一段時間匯出 JSON 檔案作額外保險。</p>
+        <p class="desc">所有改動都會自動儲存在本機瀏覽器。建議隔一段時間匯出 JSON 檔案作額外保險（會一併備份自訂分類）。</p>
         <div class="btn-group">
           <button type="button" id="btn-export-json" class="btn btn-secondary">匯出 JSON 備份</button>
           <label class="btn btn-secondary" for="import-json-input" style="cursor:pointer;">匯入 JSON 備份</label>
@@ -1130,7 +1248,7 @@
       <span>匯入</span>
     </button>
     <button type="button" class="nav-btn" data-tab="settings">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
       <span>設定</span>
     </button>
   </nav>
@@ -1151,20 +1269,26 @@
         <div class="row-2">
           <div class="field">
             <label for="f-category">分類</label>
-            <select id="f-category">
-              <option value="食物飲品">🍜 食物飲品</option>
-              <option value="冷凍雪櫃">🧊 冷凍雪櫃</option>
-              <option value="廚房調味">🧂 廚房調味</option>
-              <option value="日用清潔">🧻 日用清潔</option>
-              <option value="個人護理">🧴 個人護理</option>
-              <option value="醫藥其他">📦 醫藥其他</option>
-            </select>
+            <select id="f-category"></select>
           </div>
           <div class="field">
             <label for="f-location">擺放位置</label>
             <input type="text" id="f-location" placeholder="輸入或撳下面快選" />
           </div>
         </div>
+
+        <div id="inline-cat-box" class="inline-cat-box">
+          <div style="font-size:0.84rem; font-weight:700; margin-bottom:6px;">即場新增分類</div>
+          <div class="cat-add-row" style="margin-bottom:6px;">
+            <input type="text" id="inline-cat-icon" class="cat-name-input emoji-input" value="🏷️" maxlength="4" aria-label="圖示" />
+            <input type="text" id="inline-cat-name" class="cat-name-input" placeholder="分類名稱（例如：零食）" maxlength="16" />
+          </div>
+          <div class="btn-group">
+            <button type="button" id="btn-inline-cat-save" class="btn btn-primary btn-xs">建立並套用</button>
+            <button type="button" id="btn-inline-cat-cancel" class="btn btn-secondary btn-xs">取消</button>
+          </div>
+        </div>
+
         <div class="field" style="margin-top: -6px;">
           <div id="loc-quick-chips" class="loc-chips"></div>
         </div>
@@ -1217,6 +1341,7 @@
     const STORAGE_KEYS = {
       items: "hi_items_v1",
       manual: "hi_manual_restock_v1",
+      categories: "hi_categories_v1",
       family: "hi_family_code_v1",
       fbOverride: "hi_firebase_override_v1",
       geminiKey: "hi_gemini_key_v1",
@@ -1225,15 +1350,16 @@
       pendingOps: "hi_pending_ops_v1"
     };
 
-    const CATEGORIES = ["全部", "食物飲品", "冷凍雪櫃", "廚房調味", "日用清潔", "個人護理", "醫藥其他"];
-    const CAT_ICONS = {
-      "食物飲品": "🍜",
-      "冷凍雪櫃": "🧊",
-      "廚房調味": "🧂",
-      "日用清潔": "🧻",
-      "個人護理": "🧴",
-      "醫藥其他": "📦"
-    };
+    const DEFAULT_CATEGORIES = [
+      { name: "食物飲品", icon: "🍜" },
+      { name: "冷凍雪櫃", icon: "🧊" },
+      { name: "廚房調味", icon: "🧂" },
+      { name: "日用清潔", icon: "🧻" },
+      { name: "個人護理", icon: "🧴" },
+      { name: "醫藥其他", icon: "📦" }
+    ];
+
+    const QUICK_EMOJIS = ["🍪", "🥤", "🥬", "🥩", "🍼", "✏️", "🐾", "🧸", "💊", "🔋", "🧹", "🎁", "🏷️"];
     const DEFAULT_LOCATIONS = ["雪櫃上格", "雪櫃下格", "冰格", "雪櫃門", "廚櫃", "餐桌架", "客廳櫃", "浴室架"];
 
     function createSampleItems() {
@@ -1255,6 +1381,9 @@
     const state = {
       items: [],
       manualRestock: [],
+      categories: DEFAULT_CATEGORIES.map((c) => ({ ...c })),
+      editingCatIdx: -1,
+      prevModalCat: "",
       category: "全部",
       locationFilter: "all",
       sortBy: "expiry",
@@ -1272,8 +1401,9 @@
       fbDb: null,
       unsubItems: null,
       unsubRestock: null,
+      unsubMeta: null,
       cloudItemsEmptyBanner: false,
-      pendingOps: { items: {}, restock: {} },
+      pendingOps: { items: {}, restock: {}, meta: null },
       parsedCandidates: [],
       photoBase64: "",
       photoMime: "image/jpeg"
@@ -1309,6 +1439,32 @@
       const target = normalizeName(name);
       if (!target) return null;
       return state.items.find((it) => normalizeName(it.name) === target) || null;
+    }
+
+    function normalizeCategories(list) {
+      if (!Array.isArray(list)) return DEFAULT_CATEGORIES.map((c) => ({ ...c }));
+      const seen = new Set();
+      const out = [];
+      list.forEach((entry) => {
+        const name = String(typeof entry === "string" ? entry : (entry?.name || "")).trim();
+        if (!name || name === "全部" || seen.has(name)) return;
+        seen.add(name);
+        const rawIcon = typeof entry === "object" ? String(entry?.icon || "").trim() : "";
+        out.push({ name, icon: rawIcon || "🏷️" });
+      });
+      return out.length > 0 ? out : DEFAULT_CATEGORIES.map((c) => ({ ...c }));
+    }
+
+    function getCatIcon(catName) {
+      const found = state.categories.find((c) => c.name === catName);
+      return found ? found.icon : "📦";
+    }
+
+    function getFallbackCategory(excludeName = "") {
+      const others = state.categories.find((c) => c.name !== excludeName && /其他/.test(c.name));
+      if (others) return others.name;
+      const first = state.categories.find((c) => c.name !== excludeName);
+      return first ? first.name : "醫藥其他";
     }
 
     function formatDateLocal(d) {
@@ -1357,6 +1513,7 @@
     function persistLocal() {
       saveJson(STORAGE_KEYS.items, state.items);
       saveJson(STORAGE_KEYS.manual, state.manualRestock);
+      saveJson(STORAGE_KEYS.categories, state.categories);
     }
 
     function persistPendingOps() {
@@ -1364,12 +1521,18 @@
     }
 
     function getPendingOpsCount() {
-      return Object.keys(state.pendingOps.items || {}).length + Object.keys(state.pendingOps.restock || {}).length;
+      return Object.keys(state.pendingOps.items || {}).length
+        + Object.keys(state.pendingOps.restock || {}).length
+        + (state.pendingOps.meta ? 1 : 0);
     }
 
     function queuePendingOp(bucket, id, op, data = null) {
-      if (!state.pendingOps[bucket]) state.pendingOps[bucket] = {};
-      state.pendingOps[bucket][id] = op === "set" ? { op: "set", data } : { op: "delete" };
+      if (bucket === "meta") {
+        state.pendingOps.meta = data;
+      } else {
+        if (!state.pendingOps[bucket]) state.pendingOps[bucket] = {};
+        state.pendingOps[bucket][id] = op === "set" ? { op: "set", data } : { op: "delete" };
+      }
       persistPendingOps();
     }
 
@@ -1383,7 +1546,7 @@
       return {
         id: String(item.id),
         name: String(item.name || ""),
-        category: String(item.category || "醫藥其他"),
+        category: String(item.category || getFallbackCategory()),
         location: String(item.location || ""),
         qty: Number(item.qty) || 0,
         minQty: Number(item.minQty) || 0,
@@ -1401,6 +1564,13 @@
         qty: Math.max(1, Number(m.qty) || 1),
         unit: String(m.unit || "件"),
         updatedAt: Number(m.updatedAt) || Date.now()
+      };
+    }
+
+    function sanitizeCategoriesForCloud(cats) {
+      return {
+        categories: normalizeCategories(cats).map((c) => ({ name: c.name, icon: c.icon })),
+        updatedAt: Date.now()
       };
     }
 
@@ -1451,7 +1621,7 @@
       if (state.cloudMode === "online") {
         pill.classList.add("online");
         text.textContent = "雲端同步中";
-        okBox.textContent = `已即時連接家庭暗號「${state.familyCode}」（已啟用離線排隊保護），改動會自動同步到所有已配對手機。`;
+        okBox.textContent = `已即時連接家庭暗號「${state.familyCode}」（已啟用離線排隊保護），物品同自訂分類都會自動同步到所有已配對手機。`;
         okBox.classList.add("show");
         inviteBox.style.display = "block";
       } else if (state.cloudMode === "syncing") {
@@ -1488,6 +1658,7 @@
     function detachCloudListeners() {
       if (state.unsubItems) { state.unsubItems(); state.unsubItems = null; }
       if (state.unsubRestock) { state.unsubRestock(); state.unsubRestock = null; }
+      if (state.unsubMeta) { state.unsubMeta(); state.unsubMeta = null; }
     }
 
     async function loadFirebaseModules() {
@@ -1537,7 +1708,11 @@
           if (entry.op === "set") batch.set(ref, sanitizeManualForCloud(entry.data));
           else batch.delete(ref);
         });
-        state.pendingOps = { items: {}, restock: {} };
+        if (state.pendingOps.meta) {
+          const metaRef = fsMod.doc(state.fbDb, "families", state.familyCode, "meta", "settings");
+          batch.set(metaRef, sanitizeCategoriesForCloud(state.pendingOps.meta));
+        }
+        state.pendingOps = { items: {}, restock: {}, meta: null };
         persistPendingOps();
         batch.commit().catch((err) => {
           if (!isNetworkError(err)) {
@@ -1602,6 +1777,7 @@
 
         const itemsCol = fsMod.collection(db, "families", code, "items");
         const restockCol = fsMod.collection(db, "families", code, "restock");
+        const metaDoc = fsMod.doc(db, "families", code, "meta", "settings");
         let waitingFirstServerSnap = true;
 
         state.unsubItems = fsMod.onSnapshot(itemsCol, { includeMetadataChanges: true }, (snap) => {
@@ -1662,6 +1838,20 @@
           }
         }, () => {});
 
+        state.unsubMeta = fsMod.onSnapshot(metaDoc, { includeMetadataChanges: true }, (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (Array.isArray(data?.categories) && data.categories.length > 0) {
+              state.categories = normalizeCategories(data.categories);
+              if (state.category !== "全部" && !state.categories.some((c) => c.name === state.category)) {
+                state.category = "全部";
+              }
+              persistLocal();
+              renderAll();
+            }
+          }
+        }, () => {});
+
         if (showNotify) showToast(hadPending ? "已連線並自動補傳離線改動" : "正在連接家庭雲端...");
       } catch (err) {
         if (isNetworkError(err)) {
@@ -1685,7 +1875,7 @@
       state.cloudError = "";
       state.hasPendingWrites = false;
       state.cloudItemsEmptyBanner = false;
-      state.pendingOps = { items: {}, restock: {} };
+      state.pendingOps = { items: {}, restock: {}, meta: null };
       localStorage.removeItem(STORAGE_KEYS.family);
       persistPendingOps();
       document.getElementById("family-code-input").value = "";
@@ -1776,6 +1966,33 @@
       }
     }
 
+    function pushCategoriesCloud() {
+      if (!state.familyCode) return;
+      const payload = sanitizeCategoriesForCloud(state.categories);
+      if (state.fbDb && state.fbAuth?.currentUser && state.fbModules) {
+        const { fsMod } = state.fbModules;
+        if (!navigator.onLine) {
+          state.cloudMode = "offline";
+          updateSyncUI();
+        }
+        fsMod.setDoc(fsMod.doc(state.fbDb, "families", state.familyCode, "meta", "settings"), payload)
+          .catch((err) => {
+            if (isNetworkError(err)) {
+              state.cloudMode = "offline";
+            } else {
+              state.cloudMode = "error";
+              state.cloudError = translateFirebaseError(err);
+              showToast("分類雲端同步失敗");
+            }
+            updateSyncUI();
+          });
+      } else {
+        queuePendingOp("meta", "settings", "set", state.categories);
+        state.cloudMode = "offline";
+        updateSyncUI();
+      }
+    }
+
     async function uploadAllLocalToCloud() {
       if (!state.fbDb || !state.familyCode) return;
       try {
@@ -1789,10 +2006,14 @@
           const clean = sanitizeManualForCloud(m);
           batch.set(fsMod.doc(state.fbDb, "families", state.familyCode, "restock", clean.id), clean);
         });
+        batch.set(
+          fsMod.doc(state.fbDb, "families", state.familyCode, "meta", "settings"),
+          sanitizeCategoriesForCloud(state.categories)
+        );
         state.cloudItemsEmptyBanner = false;
         renderAll();
         await batch.commit();
-        showToast("已將本機物品同步上雲端");
+        showToast("已將本機物品同分類同步上雲端");
       } catch (err) {
         if (isNetworkError(err)) {
           state.cloudMode = "offline";
@@ -1850,11 +2071,92 @@
 
     function renderCategories() {
       const strip = document.getElementById("category-strip");
-      strip.innerHTML = CATEGORIES.map((cat) => {
-        const icon = CAT_ICONS[cat] ? `${CAT_ICONS[cat]} ` : "";
-        const active = state.category === cat ? "active" : "";
-        return `<button type="button" class="chip ${active}" data-cat="${esc(cat)}">${icon}${esc(cat)}</button>`;
+      const items = [{ name: "全部", icon: "" }, ...state.categories];
+      if (state.category !== "全部" && !state.categories.some((c) => c.name === state.category)) {
+        state.category = "全部";
+      }
+      strip.innerHTML = items.map((c) => {
+        const prefix = c.icon ? `${esc(c.icon)} ` : "";
+        const active = state.category === c.name ? "active" : "";
+        return `<button type="button" class="chip ${active}" data-cat="${esc(c.name)}">${prefix}${esc(c.name)}</button>`;
       }).join("");
+    }
+
+    function renderCategoryModalSelect(selectedName = "") {
+      const sel = document.getElementById("f-category");
+      const opts = state.categories.map((c) => `<option value="${esc(c.name)}">${esc(c.icon)} ${esc(c.name)}</option>`);
+      const target = selectedName || state.categories[0]?.name || "醫藥其他";
+      if (target && !state.categories.some((c) => c.name === target)) {
+        opts.unshift(`<option value="${esc(target)}">📦 ${esc(target)}</option>`);
+      }
+      opts.push(`<option value="__add_new__">＋ 新增自訂分類...</option>`);
+      sel.innerHTML = opts.join("");
+      sel.value = target;
+      state.prevModalCat = target;
+    }
+
+    function renderSettingsCategories() {
+      const emojiStrip = document.getElementById("new-cat-emoji-strip");
+      if (!emojiStrip.dataset.ready) {
+        emojiStrip.innerHTML = QUICK_EMOJIS.map((em) => `<button type="button" class="emoji-btn" data-pick-emoji="${esc(em)}">${esc(em)}</button>`).join("");
+        emojiStrip.dataset.ready = "1";
+      }
+
+      const list = document.getElementById("cat-manage-list");
+      const total = state.categories.length;
+      list.innerHTML = state.categories.map((c, idx) => {
+        const count = state.items.filter((it) => it.category === c.name).length;
+        if (state.editingCatIdx === idx) {
+          return `
+            <div class="cat-manage-row" data-cat-idx="${idx}">
+              <input type="text" class="cat-name-input emoji-input js-edit-cat-icon" value="${esc(c.icon)}" maxlength="4" aria-label="圖示" />
+              <input type="text" class="cat-name-input js-edit-cat-name" value="${esc(c.name)}" maxlength="16" aria-label="分類名稱" />
+              <div class="cat-manage-actions">
+                <button type="button" class="btn btn-primary btn-xs" data-cat-act="save-edit" data-idx="${idx}">儲存</button>
+                <button type="button" class="btn btn-secondary btn-xs" data-cat-act="cancel-edit">取消</button>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="cat-manage-row" data-cat-idx="${idx}">
+            <div class="cat-manage-left">
+              <span class="cat-manage-icon">${esc(c.icon)}</span>
+              <span class="cat-manage-name">${esc(c.name)}</span>
+              <span class="cat-manage-count">${count} 件</span>
+            </div>
+            <div class="cat-manage-actions">
+              <button type="button" class="btn btn-secondary btn-xs" data-cat-act="up" data-idx="${idx}" ${idx === 0 ? "disabled" : ""} aria-label="上移">↑</button>
+              <button type="button" class="btn btn-secondary btn-xs" data-cat-act="down" data-idx="${idx}" ${idx === total - 1 ? "disabled" : ""} aria-label="下移">↓</button>
+              <button type="button" class="btn btn-secondary btn-xs" data-cat-act="edit" data-idx="${idx}">改名</button>
+              <button type="button" class="btn btn-danger btn-xs" data-cat-act="delete" data-idx="${idx}" ${total <= 1 ? "disabled" : ""}>刪除</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addCategory(nameRaw, iconRaw) {
+      const name = String(nameRaw || "").trim();
+      const icon = String(iconRaw || "").trim() || "🏷️";
+      if (!name) {
+        showToast("請輸入分類名稱");
+        return null;
+      }
+      if (name === "全部") {
+        showToast("唔可以用「全部」做分類名");
+        return null;
+      }
+      if (state.categories.some((c) => c.name === name)) {
+        showToast(`分類「${name}」已經存在`);
+        return null;
+      }
+      const entry = { name, icon };
+      state.categories.push(entry);
+      persistLocal();
+      pushCategoriesCloud();
+      renderAll();
+      return entry;
     }
 
     function getRestockAutoItems() {
@@ -1959,7 +2261,7 @@
         const ex = getExpiryInfo(it.expiryDate);
         const cardCls = ex?.type === "expired" ? "is-expired" : (low ? "is-low" : "");
         const tags = [];
-        tags.push(`<span class="tag">${esc(CAT_ICONS[it.category] || "📦")} ${esc(it.category)}</span>`);
+        tags.push(`<span class="tag">${esc(getCatIcon(it.category))} ${esc(it.category)}</span>`);
         if (it.location) {
           tags.push(`<button type="button" class="tag loc-btn" data-action="filter-loc" data-loc="${esc(it.location)}">📍 ${esc(it.location)}</button>`);
         }
@@ -2096,7 +2398,9 @@
       renderCategories();
       renderInventory();
       renderRestock();
+      renderSettingsCategories();
       updateRestockBadge();
+      if (state.parsedCandidates.length > 0) renderParsePreview();
     }
 
     function switchTab(tab) {
@@ -2108,11 +2412,25 @@
       window.scrollTo({ top: 0, behavior: "auto" });
     }
 
+    function hideInlineCatBox(revertSelect = false) {
+      const box = document.getElementById("inline-cat-box");
+      box.classList.remove("show");
+      document.getElementById("inline-cat-name").value = "";
+      document.getElementById("inline-cat-icon").value = "🏷️";
+      if (revertSelect) {
+        document.getElementById("f-category").value = state.prevModalCat || state.categories[0]?.name || "";
+      }
+    }
+
     function openItemModal(item = null) {
       document.getElementById("modal-title").textContent = item ? "編輯物品" : "新增物品";
       document.getElementById("f-id").value = item ? item.id : "";
       document.getElementById("f-name").value = item ? item.name : "";
-      document.getElementById("f-category").value = item ? item.category : "食物飲品";
+      const defaultCat = item
+        ? item.category
+        : (state.category !== "全部" ? state.category : (state.categories[0]?.name || "食物飲品"));
+      renderCategoryModalSelect(defaultCat);
+      hideInlineCatBox(false);
       const locVal = item ? (item.location || "") : (state.locationFilter !== "all" && state.locationFilter !== "__none__" ? state.locationFilter : "");
       document.getElementById("f-location").value = locVal;
       renderLocationQuickChips(locVal);
@@ -2127,6 +2445,7 @@
     }
 
     function closeItemModal() {
+      hideInlineCatBox(false);
       document.getElementById("item-modal-backdrop").classList.remove("open");
     }
 
@@ -2143,13 +2462,20 @@
     }
 
     function guessCategory(name) {
-      const s = name.toLowerCase();
-      if (/奶|芝士|乳酪|牛油|蛋|雞|豬|牛|魚|蝦|肉|菜|生果|莓|急凍|雪糕|雪藏|豆腐|丸/.test(s)) return "冷凍雪櫃";
-      if (/豉油|醬|油|鹽|糖|醋|胡椒|雞粉|蠔油|味精|香料|茄汁/.test(s)) return "廚房調味";
-      if (/紙巾|廁紙|抹手|洗衣|柔順|洗潔|清潔|漂白|垃圾袋|保鮮|百潔布|蚊/.test(s)) return "日用清潔";
-      if (/洗頭|沐浴|護髮|牙膏|牙刷|洗手|護膚|棉花|濕紙巾|衛生巾|尿片/.test(s)) return "個人護理";
-      if (/藥|維他命|保健|口罩|膠布|藥水|消毒|酒精|溫度計/.test(s)) return "醫藥其他";
-      return "食物飲品";
+      const s = String(name || "").toLowerCase();
+      const hasCat = (catName) => state.categories.some((c) => c.name === catName);
+
+      // 先檢查有冇直接命中自訂分類名
+      const customMatch = state.categories.find((c) => c.name.length >= 2 && s.includes(c.name.toLowerCase()));
+      if (customMatch) return customMatch.name;
+
+      if (/奶|芝士|乳酪|牛油|蛋|雞|豬|牛|魚|蝦|肉|菜|生果|莓|急凍|雪糕|雪藏|豆腐|丸/.test(s) && hasCat("冷凍雪櫃")) return "冷凍雪櫃";
+      if (/豉油|醬|油|鹽|糖|醋|胡椒|雞粉|蠔油|味精|香料|茄汁/.test(s) && hasCat("廚房調味")) return "廚房調味";
+      if (/紙巾|廁紙|抹手|洗衣|柔順|洗潔|清潔|漂白|垃圾袋|保鮮|百潔布|蚊/.test(s) && hasCat("日用清潔")) return "日用清潔";
+      if (/洗頭|沐浴|護髮|牙膏|牙刷|洗手|護膚|棉花|濕紙巾|衛生巾|尿片/.test(s) && hasCat("個人護理")) return "個人護理";
+      if (/藥|維他命|保健|口罩|膠布|藥水|消毒|酒精|溫度計/.test(s) && hasCat("醫藥其他")) return "醫藥其他";
+      if (hasCat("食物飲品")) return "食物飲品";
+      return state.categories[0]?.name || "醫藥其他";
     }
 
     function parseBulkText(text) {
@@ -2234,18 +2560,23 @@
         return;
       }
       wrap.style.display = "block";
-      list.innerHTML = state.parsedCandidates.map((c, idx) => `
-        <div class="parse-row" data-idx="${idx}">
-          <input type="checkbox" class="p-check" ${c.checked ? "checked" : ""} />
-          <input type="text" class="p-name" value="${esc(c.name)}" />
-          <input type="number" class="p-qty" min="0" step="0.5" value="${esc(c.qty)}" />
-          <input type="text" class="p-unit" value="${esc(c.unit)}" />
-          <select class="p-cat">
-            ${Object.keys(CAT_ICONS).map((cat) => `<option value="${esc(cat)}" ${c.category === cat ? "selected" : ""}>${esc(cat)}</option>`).join("")}
-          </select>
-          <span class="p-badge-slot">${getMergeBadgeHtml(c.name)}</span>
-        </div>
-      `).join("");
+      list.innerHTML = state.parsedCandidates.map((c, idx) => {
+        const hasMatch = state.categories.some((cat) => cat.name === c.category);
+        const catOpts = state.categories.map((cat) => `<option value="${esc(cat.name)}" ${c.category === cat.name ? "selected" : ""}>${esc(cat.icon)} ${esc(cat.name)}</option>`);
+        if (!hasMatch && c.category) {
+          catOpts.unshift(`<option value="${esc(c.category)}" selected>📦 ${esc(c.category)}</option>`);
+        }
+        return `
+          <div class="parse-row" data-idx="${idx}">
+            <input type="checkbox" class="p-check" ${c.checked ? "checked" : ""} />
+            <input type="text" class="p-name" value="${esc(c.name)}" />
+            <input type="number" class="p-qty" min="0" step="0.5" value="${esc(c.qty)}" />
+            <input type="text" class="p-unit" value="${esc(c.unit)}" />
+            <select class="p-cat">${catOpts.join("")}</select>
+            <span class="p-badge-slot">${getMergeBadgeHtml(c.name)}</span>
+          </div>
+        `;
+      }).join("");
     }
 
     function compressImageToBase64(file) {
@@ -2393,7 +2724,32 @@
         showToast("已清空示範物品");
       });
 
-      // Modal
+      // Modal & Inline Add Category
+      document.getElementById("f-category").addEventListener("change", (e) => {
+        if (e.target.value === "__add_new__") {
+          document.getElementById("inline-cat-box").classList.add("show");
+          setTimeout(() => document.getElementById("inline-cat-name").focus(), 40);
+        } else {
+          state.prevModalCat = e.target.value;
+          hideInlineCatBox(false);
+        }
+      });
+
+      document.getElementById("btn-inline-cat-save").addEventListener("click", () => {
+        const icon = document.getElementById("inline-cat-icon").value;
+        const name = document.getElementById("inline-cat-name").value;
+        const created = addCategory(name, icon);
+        if (created) {
+          renderCategoryModalSelect(created.name);
+          hideInlineCatBox(false);
+          showToast(`已新增分類「${created.icon} ${created.name}」`);
+        }
+      });
+
+      document.getElementById("btn-inline-cat-cancel").addEventListener("click", () => {
+        hideInlineCatBox(true);
+      });
+
       document.getElementById("modal-close-btn").addEventListener("click", closeItemModal);
       document.getElementById("item-modal-backdrop").addEventListener("click", (e) => {
         if (e.target.id === "item-modal-backdrop") closeItemModal();
@@ -2404,13 +2760,18 @@
 
       document.getElementById("item-form").addEventListener("submit", (e) => {
         e.preventDefault();
+        const selectedCat = document.getElementById("f-category").value;
+        if (selectedCat === "__add_new__") {
+          showToast("請先按「建立並套用」或揀選現有分類");
+          return;
+        }
         const id = document.getElementById("f-id").value || genId("it");
         const name = document.getElementById("f-name").value.trim();
         if (!name) return;
         const item = {
           id,
           name,
-          category: document.getElementById("f-category").value,
+          category: selectedCat || getFallbackCategory(),
           location: document.getElementById("f-location").value.trim(),
           qty: Math.max(0, Number(document.getElementById("f-qty").value) || 0),
           unit: document.getElementById("f-unit").value.trim() || "件",
@@ -2439,6 +2800,130 @@
         deleteItemCloud(id);
         closeItemModal();
         showToast("已刪除物品");
+      });
+
+      // Settings: Custom Category Manager
+      document.getElementById("new-cat-emoji-strip").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-pick-emoji]");
+        if (!btn) return;
+        document.getElementById("new-cat-icon").value = btn.dataset.pickEmoji;
+      });
+
+      document.getElementById("btn-add-cat").addEventListener("click", () => {
+        const iconEl = document.getElementById("new-cat-icon");
+        const nameEl = document.getElementById("new-cat-name");
+        const created = addCategory(nameEl.value, iconEl.value);
+        if (created) {
+          nameEl.value = "";
+          iconEl.value = "🏷️";
+          showToast(`已新增分類「${created.icon} ${created.name}」`);
+        }
+      });
+
+      document.getElementById("new-cat-name").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          document.getElementById("btn-add-cat").click();
+        }
+      });
+
+      document.getElementById("cat-manage-list").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-cat-act]");
+        if (!btn) return;
+        const act = btn.dataset.catAct;
+        const idx = Number(btn.dataset.idx);
+
+        if (act === "up" && idx > 0) {
+          [state.categories[idx - 1], state.categories[idx]] = [state.categories[idx], state.categories[idx - 1]];
+          state.editingCatIdx = -1;
+          persistLocal();
+          pushCategoriesCloud();
+          renderAll();
+        } else if (act === "down" && idx < state.categories.length - 1) {
+          [state.categories[idx + 1], state.categories[idx]] = [state.categories[idx], state.categories[idx + 1]];
+          state.editingCatIdx = -1;
+          persistLocal();
+          pushCategoriesCloud();
+          renderAll();
+        } else if (act === "edit") {
+          state.editingCatIdx = idx;
+          renderSettingsCategories();
+        } else if (act === "cancel-edit") {
+          state.editingCatIdx = -1;
+          renderSettingsCategories();
+        } else if (act === "save-edit") {
+          const row = btn.closest(".cat-manage-row");
+          const newIcon = row.querySelector(".js-edit-cat-icon").value.trim() || "🏷️";
+          const newName = row.querySelector(".js-edit-cat-name").value.trim();
+          const oldCat = state.categories[idx];
+          if (!oldCat) return;
+          if (!newName || newName === "全部") return showToast("請輸入有效分類名稱");
+          const dup = state.categories.some((c, i) => i !== idx && c.name === newName);
+          if (dup) return showToast(`分類「${newName}」已經存在`);
+
+          const oldName = oldCat.name;
+          state.categories[idx] = { name: newName, icon: newIcon };
+          state.editingCatIdx = -1;
+          if (state.category === oldName) state.category = newName;
+
+          if (oldName !== newName) {
+            const now = Date.now();
+            state.items.forEach((it) => {
+              if (it.category === oldName) {
+                it.category = newName;
+                it.updatedAt = now;
+                pushItemCloud(it);
+              }
+            });
+          }
+          persistLocal();
+          pushCategoriesCloud();
+          renderAll();
+          showToast("已更新分類");
+        } else if (act === "delete") {
+          if (state.categories.length <= 1) return showToast("至少需要保留一個分類");
+          const target = state.categories[idx];
+          if (!target) return;
+          const fallback = getFallbackCategory(target.name);
+          const affected = state.items.filter((it) => it.category === target.name);
+          const msg = affected.length > 0
+            ? `確定要刪除「${target.name}」？\n原本喺呢個分類嘅 ${affected.length} 件物品會自動轉移到「${fallback}」。`
+            : `確定要刪除分類「${target.name}」？`;
+          if (!confirm(msg)) return;
+
+          const now = Date.now();
+          affected.forEach((it) => {
+            it.category = fallback;
+            it.updatedAt = now;
+            pushItemCloud(it);
+          });
+          state.categories.splice(idx, 1);
+          state.editingCatIdx = -1;
+          if (state.category === target.name) state.category = "全部";
+          persistLocal();
+          pushCategoriesCloud();
+          renderAll();
+          showToast(affected.length > 0 ? `已刪除分類，${affected.length} 件物品已轉去「${fallback}」` : "已刪除分類");
+        }
+      });
+
+      document.getElementById("btn-reset-cats").addEventListener("click", () => {
+        if (!confirm("要補回所有系統預設分類（你現有自訂分類會保留）？")) return;
+        let added = 0;
+        DEFAULT_CATEGORIES.forEach((def) => {
+          if (!state.categories.some((c) => c.name === def.name)) {
+            state.categories.push({ ...def });
+            added++;
+          }
+        });
+        if (added === 0) {
+          showToast("所有預設分類已經存在");
+          return;
+        }
+        persistLocal();
+        pushCategoriesCloud();
+        renderAll();
+        showToast(`已補回 ${added} 個預設分類`);
       });
 
       // Restock
@@ -2639,7 +3124,7 @@
             const item = {
               id: genId(`bk${i}`),
               name: c.name,
-              category: c.category,
+              category: c.category || getFallbackCategory(),
               location: "",
               qty: c.qty,
               minQty: 1,
@@ -2672,7 +3157,7 @@
         }
       });
 
-      // Settings
+      // Settings: Cloud & Backup
       document.getElementById("btn-connect-cloud").addEventListener("click", () => {
         connectCloud(document.getElementById("family-code-input").value, true);
       });
@@ -2691,6 +3176,7 @@
       document.getElementById("btn-export-json").addEventListener("click", () => {
         const payload = {
           exportedAt: new Date().toISOString(),
+          categories: state.categories,
           items: state.items,
           manualRestock: state.manualRestock
         };
@@ -2714,7 +3200,9 @@
             const parsed = JSON.parse(String(reader.result));
             const incomingItems = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
             const incomingManual = Array.isArray(parsed.manualRestock) ? parsed.manualRestock : [];
-            if (incomingItems.length === 0 && incomingManual.length === 0) throw new Error("空檔案");
+            const incomingCats = Array.isArray(parsed.categories) ? parsed.categories : null;
+            if (incomingItems.length === 0 && incomingManual.length === 0 && !incomingCats) throw new Error("空檔案");
+            if (incomingCats) state.categories = normalizeCategories(incomingCats);
             state.items = incomingItems.map((it) => ({ ...it, id: it.id || genId("im"), isSample: false }));
             state.manualRestock = incomingManual.map((m) => ({ ...m, id: m.id || genId("mr") }));
             persistLocal();
@@ -2764,7 +3252,6 @@
         if (state.familyCode) connectCloud(state.familyCode, true);
       });
 
-      // 監聽網絡狀態，支援離線排隊及自動補傳
       window.addEventListener("offline", () => {
         if (!state.familyCode) return;
         state.cloudMode = "offline";
@@ -2791,7 +3278,12 @@
       const savedFamily = (localStorage.getItem(STORAGE_KEYS.family) || "").trim();
       const targetFamily = urlFamily || savedFamily || DEFAULT_FAMILY_CODE;
 
-      state.pendingOps = loadJson(STORAGE_KEYS.pendingOps, { items: {}, restock: {} });
+      state.pendingOps = loadJson(STORAGE_KEYS.pendingOps, { items: {}, restock: {}, meta: null });
+      if (!state.pendingOps.items) state.pendingOps.items = {};
+      if (!state.pendingOps.restock) state.pendingOps.restock = {};
+      if (typeof state.pendingOps.meta === "undefined") state.pendingOps.meta = null;
+
+      state.categories = normalizeCategories(loadJson(STORAGE_KEYS.categories, DEFAULT_CATEGORIES));
       state.sortBy = localStorage.getItem(STORAGE_KEYS.sortBy) || "expiry";
       document.getElementById("sort-select").value = state.sortBy;
 
