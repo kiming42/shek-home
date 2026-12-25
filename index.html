@@ -350,6 +350,33 @@
       .items-grid { grid-template-columns: repeat(3, 1fr); }
     }
 
+    .cat-group-header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      margin-top: 6px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .cat-group-header:first-child { margin-top: 0; }
+
+    .cat-group-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
     .item-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -423,6 +450,7 @@
     .tag.expired { background: var(--danger-soft); color: var(--danger); }
     .tag.soon { background: var(--warn-soft); color: var(--warn); }
     .tag.spec { background: var(--info-soft); color: var(--info); }
+    .tag.no-restock { background: #EFEFEF; color: #5C6660; }
 
     .edit-btn {
       padding: 6px 10px;
@@ -557,6 +585,10 @@
       background: #fff;
     }
 
+    .field.is-dimmed {
+      opacity: 0.48;
+    }
+
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -592,6 +624,120 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+    }
+
+    /* Restock Toggle Box */
+    .restock-toggle-box {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: #F7FAF7;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      margin: 0 !important;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    /* Smart Expiry Date Widget */
+    .expiry-box {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: #F7FAF7;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .expiry-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .expiry-status {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .expiry-status.empty { color: var(--text-muted); font-weight: 600; }
+    .expiry-status.soon { color: var(--warn); }
+    .expiry-status.expired { color: var(--danger); }
+
+    .calendar-pick-btn {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .calendar-pick-btn input[type="date"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      padding: 0;
+      border: none;
+    }
+
+    .expiry-select-row {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    .expiry-select-row select {
+      padding: 8px 6px;
+      font-size: 0.9rem;
+      border-radius: 9px;
+      background: #fff;
+    }
+
+    .expiry-quick-input {
+      padding: 8px 10px !important;
+      font-size: 0.88rem !important;
+      background: #fff !important;
+    }
+
+    .expiry-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .exp-chip {
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .exp-chip:active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
 
     /* Item Image Picker in Modal */
@@ -1263,7 +1409,7 @@
           <div class="stat-val" id="stat-total">0</div>
         </button>
         <button type="button" class="stat-card warn" data-status-filter="low">
-          <div class="stat-label">低庫存</div>
+          <div class="stat-label">待補低庫存</div>
           <div class="stat-val" id="stat-low">0</div>
         </button>
         <button type="button" class="stat-card warn" data-status-filter="soon">
@@ -1287,6 +1433,7 @@
         </select>
         <select id="sort-select" class="filter-select" aria-label="排序方式">
           <option value="expiry">⏳ 排序：到期日優先</option>
+          <option value="category">📂 排序：按分類</option>
           <option value="low">⚠️ 排序：低庫存優先</option>
           <option value="updated">🕒 排序：最新更新</option>
           <option value="name">🔤 排序：物品名稱</option>
@@ -1303,7 +1450,7 @@
     <section id="view-restock" class="view">
       <div class="panel">
         <h2>補貨清單</h2>
-        <p class="desc">自動彙整「低庫存」同「已過期 / 7日內到期」物品，亦可手動加想買嘅嘢。</p>
+        <p class="desc">自動彙整已勾選「需要補貨」嘅低庫存及即將到期物品（標記「用完即止」嘅物品唔會出現）；亦可手動加想買嘅嘢。</p>
         <div class="manual-add-row">
           <input type="text" id="manual-restock-name" placeholder="手動新增要買物品（例如：雞蛋）" />
           <input type="number" id="manual-restock-qty" min="1" step="1" value="1" aria-label="數量" />
@@ -1587,14 +1734,51 @@
             <input type="text" id="f-unit" value="件" placeholder="包／盒／支／罐" />
           </div>
         </div>
-        <div class="row-2">
-          <div class="field">
-            <label for="f-min">低庫存提醒（≤ 此數）</label>
+
+        <!-- 勾選補貨選項 + 低庫存門檻 -->
+        <div class="restock-toggle-box">
+          <label class="check-row" for="f-need-restock">
+            <input type="checkbox" id="f-need-restock" checked />
+            <span>需要補貨（低庫存／到期時自動加入補貨清單）</span>
+          </label>
+          <div class="hint-text" style="margin-top: 4px;">如果係試買／用完即止嘅物品，取消勾選就唔會出現喺補貨清單。</div>
+          <div id="min-qty-field" class="field" style="margin-top: 10px; margin-bottom: 0;">
+            <label for="f-min">低庫存提醒門檻（數量 ≤ 此數時提醒補貨）</label>
             <input type="number" id="f-min" min="0" step="1" value="1" />
           </div>
-          <div class="field">
-            <label for="f-expiry">到期日（選填）</label>
-            <input type="date" id="f-expiry" />
+        </div>
+
+        <!-- 優化版到期日輸入 -->
+        <div class="field">
+          <label>到期日（選填）</label>
+          <input type="hidden" id="f-expiry" />
+          <div class="expiry-box">
+            <div class="expiry-top-row">
+              <span id="exp-preview-text" class="expiry-status empty">未設定到期日</span>
+              <div class="btn-group">
+                <span class="btn btn-secondary btn-xs calendar-pick-btn">
+                  📅 日曆
+                  <input type="date" id="f-expiry-native" aria-label="開啟日曆揀選到期日" />
+                </span>
+                <button type="button" id="btn-exp-clear" class="btn btn-secondary btn-xs" style="display:none;">清除</button>
+              </div>
+            </div>
+            <div class="expiry-select-row">
+              <select id="exp-year" aria-label="到期年份"></select>
+              <select id="exp-month" aria-label="到期月份"></select>
+              <select id="exp-day" aria-label="到期日期"></select>
+            </div>
+            <input type="text" id="exp-quick-input" class="expiry-quick-input" inputmode="numeric" placeholder="快速數字輸入：如 2708（月底）或 270815" />
+            <div id="exp-chips" class="expiry-chips">
+              <button type="button" class="exp-chip" data-exp-add="d:3">+3日</button>
+              <button type="button" class="exp-chip" data-exp-add="d:7">+7日</button>
+              <button type="button" class="exp-chip" data-exp-add="d:14">+14日</button>
+              <button type="button" class="exp-chip" data-exp-add="m:1">+1個月</button>
+              <button type="button" class="exp-chip" data-exp-add="m:3">+3個月</button>
+              <button type="button" class="exp-chip" data-exp-add="m:6">+6個月</button>
+              <button type="button" class="exp-chip" data-exp-add="y:1">+1年</button>
+              <button type="button" class="exp-chip" data-exp-add="y:2">+2年</button>
+            </div>
           </div>
         </div>
 
@@ -1684,11 +1868,11 @@
         return formatDateLocal(dt);
       };
       return [
-        { id: "sample-1", name: "低糖豆奶", brand: "維他奶", spec: "250ml×6盒", category: "食物飲品", subCategory: "飲品", location: "雪櫃門", qty: 4, minQty: 2, unit: "盒", expiryDate: plusDays(45), store: "百佳", price: "22.9", purchaseDate: "", barcode: "", note: "示範物品\n冰凍飲最好味", imageUrl: "", isSample: true, updatedAt: now },
-        { id: "sample-2", name: "生命麵包", brand: "嘉頓", spec: "8片裝", category: "食物飲品", subCategory: "麵包穀物", location: "餐桌架", qty: 1, minQty: 1, unit: "袋", expiryDate: plusDays(3), store: "惠康", price: "14.5", purchaseDate: "", barcode: "", note: "示範物品", imageUrl: "", isSample: true, updatedAt: now },
-        { id: "sample-3", name: "頂上茉莉香米", brand: "金象牌", spec: "5kg", category: "廚房調味", subCategory: "米麵油", location: "廚櫃", qty: 1, minQty: 1, unit: "包", expiryDate: "", store: "HKTVmall", price: "79", purchaseDate: "", barcode: "", note: "示範物品", imageUrl: "", isSample: true, updatedAt: now },
-        { id: "sample-4", name: "盒裝面紙", brand: "Tempo", spec: "4層 5盒裝", category: "日用清潔", subCategory: "紙品", location: "客廳櫃", qty: 2, minQty: 2, unit: "盒", expiryDate: "", store: "百佳", price: "36", purchaseDate: "", barcode: "", note: "示範物品", imageUrl: "", isSample: true, updatedAt: now },
-        { id: "sample-5", name: "泡沫殺菌洗手液", brand: "威露士", spec: "350ml", category: "個人護理", subCategory: "護膚衛生", location: "浴室架", qty: 1, minQty: 1, unit: "支", expiryDate: "", store: "萬寧", price: "25", purchaseDate: "", barcode: "", note: "示範物品", imageUrl: "", isSample: true, updatedAt: now }
+        { id: "sample-1", name: "低糖豆奶", brand: "維他奶", spec: "250ml×6盒", category: "食物飲品", subCategory: "飲品", location: "雪櫃門", qty: 4, minQty: 2, unit: "盒", needRestock: true, expiryDate: plusDays(45), store: "百佳", price: "22.9", purchaseDate: "", barcode: "", note: "示範物品\n冰凍飲最好味", imageUrl: "", isSample: true, updatedAt: now },
+        { id: "sample-2", name: "生命麵包", brand: "嘉頓", spec: "8片裝", category: "食物飲品", subCategory: "麵包穀物", location: "餐桌架", qty: 1, minQty: 1, unit: "袋", needRestock: true, expiryDate: plusDays(3), store: "惠康", price: "14.5", purchaseDate: "", barcode: "", note: "示範物品", imageUrl: "", isSample: true, updatedAt: now },
+        { id: "sample-3", name: "頂上茉莉香米", brand: "金象牌", spec: "5kg", category: "廚房調味", subCategory: "米麵油", location: "廚櫃", qty: 1, minQty: 1, unit: "包", needRestock: true, expiryDate: "", store: "HKTVmall", price: "79", purchaseDate: "", barcode: "", note: "示範物品", imageUrl: "", isSample: true, updatedAt: now },
+        { id: "sample-4", name: "盒裝面紙", brand: "Tempo", spec: "4層 5盒裝", category: "日用清潔", subCategory: "紙品", location: "客廳櫃", qty: 2, minQty: 2, unit: "盒", needRestock: true, expiryDate: "", store: "百佳", price: "36", purchaseDate: "", barcode: "", note: "示範物品", imageUrl: "", isSample: true, updatedAt: now },
+        { id: "sample-5", name: "泡沫殺菌洗手液", brand: "威露士", spec: "350ml", category: "個人護理", subCategory: "護膚衛生", location: "浴室架", qty: 1, minQty: 1, unit: "支", needRestock: true, expiryDate: "", store: "萬寧", price: "25", purchaseDate: "", barcode: "", note: "示範物品", imageUrl: "", isSample: true, updatedAt: now }
       ];
     }
 
@@ -1835,6 +2019,10 @@
       return first ? first.name : "醫藥其他";
     }
 
+    function getDaysInMonth(year, month) {
+      return new Date(year, month, 0).getDate();
+    }
+
     function formatDateLocal(d) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -1855,7 +2043,12 @@
       return { type: "ok", label: `到期：${dateStr}`, diffDays };
     }
 
+    function isNeedRestock(item) {
+      return item.needRestock !== false;
+    }
+
     function isLowStock(item) {
+      if (!isNeedRestock(item)) return false;
       const q = Number(item.qty) || 0;
       const min = Number(item.minQty) || 0;
       return q <= min;
@@ -1922,6 +2115,7 @@
         qty: Number(item.qty) || 0,
         minQty: Number(item.minQty) || 0,
         unit: String(item.unit || "件"),
+        needRestock: item.needRestock !== false,
         expiryDate: String(item.expiryDate || ""),
         store: String(item.store || ""),
         price: String(item.price || ""),
@@ -2407,6 +2601,166 @@
       }
     }
 
+    // ===== Smart Expiry Date Helpers =====
+    function populateExpiryDropdownOptions(targetYear = null, targetMonth = null, targetDay = null) {
+      const ySel = document.getElementById("exp-year");
+      const mSel = document.getElementById("exp-month");
+      const dSel = document.getElementById("exp-day");
+
+      const thisYear = new Date().getFullYear();
+      const years = [];
+      for (let y = thisYear - 1; y <= thisYear + 8; y++) years.push(y);
+      if (targetYear && !years.includes(targetYear)) {
+        years.push(targetYear);
+        years.sort((a, b) => a - b);
+      }
+
+      ySel.innerHTML = [`<option value="">年份</option>`, ...years.map((y) => `<option value="${y}">${y}年</option>`)].join("");
+      mSel.innerHTML = [`<option value="">月份</option>`, ...Array.from({ length: 12 }, (_, i) => {
+        const m = String(i + 1).padStart(2, "0");
+        return `<option value="${m}">${i + 1}月</option>`;
+      })].join("");
+
+      const yNum = Number(targetYear) || thisYear;
+      const mNum = Number(targetMonth) || 1;
+      const maxDays = targetMonth ? getDaysInMonth(yNum, mNum) : 31;
+      dSel.innerHTML = [`<option value="">日 (月底)</option>`, ...Array.from({ length: maxDays }, (_, i) => {
+        const d = String(i + 1).padStart(2, "0");
+        return `<option value="${d}">${i + 1}日</option>`;
+      })].join("");
+
+      ySel.value = targetYear ? String(targetYear) : "";
+      mSel.value = targetMonth ? String(targetMonth).padStart(2, "0") : "";
+      if (targetDay) {
+        const clamped = Math.min(Number(targetDay), maxDays);
+        dSel.value = String(clamped).padStart(2, "0");
+      } else {
+        dSel.value = "";
+      }
+    }
+
+    function setModalExpiry(dateStr, fromSource = "") {
+      const valid = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || "")) ? String(dateStr) : "";
+      document.getElementById("f-expiry").value = valid;
+      document.getElementById("f-expiry-native").value = valid;
+      const previewEl = document.getElementById("exp-preview-text");
+      const clearBtn = document.getElementById("btn-exp-clear");
+
+      previewEl.classList.remove("empty", "soon", "expired");
+      if (valid) {
+        const [y, m, d] = valid.split("-").map(Number);
+        populateExpiryDropdownOptions(y, m, d);
+        const info = getExpiryInfo(valid);
+        if (info?.type === "expired") {
+          previewEl.classList.add("expired");
+          previewEl.textContent = `${valid}（${info.label}）`;
+        } else if (info?.type === "soon") {
+          previewEl.classList.add("soon");
+          previewEl.textContent = `${valid}（${info.label}）`;
+        } else {
+          previewEl.textContent = `${valid}（${info ? `${info.diffDays} 日後到期` : "已設定"}）`;
+        }
+        clearBtn.style.display = "inline-flex";
+      } else {
+        populateExpiryDropdownOptions(null, null, null);
+        previewEl.classList.add("empty");
+        previewEl.textContent = "未設定到期日";
+        clearBtn.style.display = "none";
+      }
+
+      if (fromSource !== "quick") {
+        document.getElementById("exp-quick-input").value = "";
+      }
+    }
+
+    function parseQuickExpiryInput(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+
+      // 支援 YYYY-MM-DD / YYYY/M/D / YYYY-MM / YYYY/M
+      const sepFull = s.match(/^(\d{2,4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+      if (sepFull) {
+        let y = Number(sepFull[1]);
+        if (y < 100) y += 2000;
+        const m = Number(sepFull[2]);
+        const d = Number(sepFull[3]);
+        if (m >= 1 && m <= 12 && d >= 1 && d <= getDaysInMonth(y, m)) {
+          return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        }
+        return null;
+      }
+
+      const sepYm = s.match(/^(\d{2,4})[-/.](\d{1,2})$/);
+      if (sepYm) {
+        let y = Number(sepYm[1]);
+        if (y < 100) y += 2000;
+        const m = Number(sepYm[2]);
+        if (m >= 1 && m <= 12) {
+          const lastDay = getDaysInMonth(y, m);
+          return `${y}-${String(m).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
+        }
+        return null;
+      }
+
+      const digits = s.replace(/\D/g, "");
+      if (digits.length === 4) {
+        // YYMM -> 該月最後一日
+        const y = 2000 + Number(digits.slice(0, 2));
+        const m = Number(digits.slice(2, 4));
+        if (m >= 1 && m <= 12) {
+          const lastDay = getDaysInMonth(y, m);
+          return `${y}-${String(m).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
+        }
+      } else if (digits.length === 6) {
+        // YYYYMM (e.g. 202708) 或 YYMMDD (e.g. 270815)
+        const y4 = Number(digits.slice(0, 4));
+        const mEnd = Number(digits.slice(4, 6));
+        if (y4 >= 2020 && y4 <= 2099 && mEnd >= 1 && mEnd <= 12) {
+          const lastDay = getDaysInMonth(y4, mEnd);
+          return `${y4}-${String(mEnd).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
+        }
+        const y2 = 2000 + Number(digits.slice(0, 2));
+        const m2 = Number(digits.slice(2, 4));
+        const d2 = Number(digits.slice(4, 6));
+        if (m2 >= 1 && m2 <= 12 && d2 >= 1 && d2 <= getDaysInMonth(y2, m2)) {
+          return `${y2}-${String(m2).padStart(2, "0")}-${String(d2).padStart(2, "0")}`;
+        }
+      } else if (digits.length === 8) {
+        // YYYYMMDD
+        const y = Number(digits.slice(0, 4));
+        const m = Number(digits.slice(4, 6));
+        const d = Number(digits.slice(6, 8));
+        if (y >= 2000 && y <= 2099 && m >= 1 && m <= 12 && d >= 1 && d <= getDaysInMonth(y, m)) {
+          return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        }
+      }
+      return null;
+    }
+
+    function addDurationFromToday(unit, amount) {
+      const dt = new Date();
+      dt.setHours(0, 0, 0, 0);
+      if (unit === "d") {
+        dt.setDate(dt.getDate() + amount);
+      } else {
+        const monthsToAdd = unit === "y" ? amount * 12 : amount;
+        const origDay = dt.getDate();
+        dt.setDate(1);
+        dt.setMonth(dt.getMonth() + monthsToAdd);
+        const maxD = getDaysInMonth(dt.getFullYear(), dt.getMonth() + 1);
+        dt.setDate(Math.min(origDay, maxD));
+      }
+      return formatDateLocal(dt);
+    }
+
+    function syncRestockToggleUI() {
+      const checked = document.getElementById("f-need-restock").checked;
+      const minWrap = document.getElementById("min-qty-field");
+      const minInput = document.getElementById("f-min");
+      minWrap.classList.toggle("is-dimmed", !checked);
+      minInput.disabled = !checked;
+    }
+
     function getUniqueLocations() {
       const set = new Set();
       state.items.forEach((it) => {
@@ -2766,6 +3120,7 @@
 
     function getRestockAutoItems() {
       return state.items.filter((it) => {
+        if (!isNeedRestock(it)) return false;
         const ex = getExpiryInfo(it.expiryDate);
         return isLowStock(it) || (ex && (ex.type === "expired" || ex.type === "soon"));
       });
@@ -2780,6 +3135,34 @@
 
     function sortItems(list) {
       const copy = [...list];
+      if (state.sortBy === "category") {
+        const catOrder = new Map();
+        const subOrderMap = new Map();
+        state.categories.forEach((c, i) => {
+          catOrder.set(c.name, i);
+          const sm = new Map();
+          (c.subs || []).forEach((s, si) => sm.set(s, si));
+          subOrderMap.set(c.name, sm);
+        });
+        return copy.sort((a, b) => {
+          const ca = catOrder.has(a.category) ? catOrder.get(a.category) : 999;
+          const cb = catOrder.has(b.category) ? catOrder.get(b.category) : 999;
+          if (ca !== cb) return ca - cb;
+          const cCmp = String(a.category || "").localeCompare(String(b.category || ""), "zh-HK");
+          if (cCmp !== 0) return cCmp;
+
+          const sm = subOrderMap.get(a.category);
+          const subA = String(a.subCategory || "");
+          const subB = String(b.subCategory || "");
+          const sa = subA ? (sm?.has(subA) ? sm.get(subA) : 500) : 999;
+          const sb = subB ? (sm?.has(subB) ? sm.get(subB) : 500) : 999;
+          if (sa !== sb) return sa - sb;
+          const sCmp = subA.localeCompare(subB, "zh-HK");
+          if (sCmp !== 0) return sCmp;
+
+          return String(a.name || "").localeCompare(String(b.name || ""), "zh-HK");
+        });
+      }
       if (state.sortBy === "expiry") {
         return copy.sort((a, b) => {
           const exA = getExpiryInfo(a.expiryDate);
@@ -2817,6 +3200,64 @@
       parts.push(it.name);
       if (it.spec) parts.push(`(${it.spec})`);
       return parts.join(" ");
+    }
+
+    function renderItemCardHtml(it) {
+      const needRs = isNeedRestock(it);
+      const low = isLowStock(it);
+      const ex = getExpiryInfo(it.expiryDate);
+      const cardCls = ex?.type === "expired" ? "is-expired" : (low ? "is-low" : "");
+      const imgUrl = safeImageUrl(it.imageUrl);
+      const catLabel = it.subCategory ? `${it.category} · ${it.subCategory}` : it.category;
+      const tags = [];
+      tags.push(`<span class="tag">${esc(getCatIcon(it.category))} ${esc(catLabel)}</span>`);
+      if (it.spec) tags.push(`<span class="tag spec">${esc(it.spec)}</span>`);
+      if (it.location) {
+        tags.push(`<button type="button" class="tag loc-btn" data-action="filter-loc" data-loc="${esc(it.location)}">📍 ${esc(it.location)}</button>`);
+      }
+      if (!needRs) tags.push(`<span class="tag no-restock">用完即止</span>`);
+      else if (low) tags.push(`<span class="tag low">低庫存</span>`);
+      if (ex) {
+        const exCls = ex.type === "expired" ? "expired" : (ex.type === "soon" ? "soon" : "");
+        tags.push(`<span class="tag ${exCls}">${esc(ex.label)}</span>`);
+      }
+
+      const extraParts = [];
+      if (it.store) extraParts.push(`🏪 ${esc(it.store)}`);
+      if (it.price) {
+        const pText = /^hk\$|\$/i.test(String(it.price).trim()) ? String(it.price).trim() : `HK$${String(it.price).trim()}`;
+        extraParts.push(`💰 ${esc(pText)}`);
+      }
+      if (it.purchaseDate) extraParts.push(`📅 購入 ${esc(it.purchaseDate)}`);
+      if (it.barcode) extraParts.push(`🔖 ${esc(it.barcode)}`);
+
+      const qtyInfoText = needRs
+        ? `補貨提醒 ≤ ${esc(it.minQty)} ${esc(it.unit)}`
+        : `用完即止（不自動補貨）`;
+
+      return `
+        <article class="item-card ${cardCls}">
+          <div class="item-top">
+            ${imgUrl ? `<img class="item-thumb" src="${esc(imgUrl)}" loading="lazy" alt="${esc(it.name)}" onerror="this.style.display='none'" />` : ""}
+            <div class="item-title-wrap">
+              ${it.brand ? `<div class="item-brand-line">${esc(it.brand)}</div>` : ""}
+              <h3 class="item-name">${esc(it.name)}</h3>
+              <div class="item-meta">${tags.join("")}</div>
+            </div>
+            <button type="button" class="edit-btn" data-action="edit" data-id="${esc(it.id)}">編輯</button>
+          </div>
+          ${extraParts.length > 0 ? `<div class="item-extra">${extraParts.map((x) => `<span>${x}</span>`).join("")}</div>` : ""}
+          ${it.note ? `<p class="item-note">${esc(it.note)}</p>` : ""}
+          <div class="item-bottom">
+            <div class="qty-info">${qtyInfoText}</div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-action="dec" data-id="${esc(it.id)}" aria-label="減少數量">−</button>
+              <span class="qty-display">${esc(it.qty)} ${esc(it.unit)}</span>
+              <button type="button" class="step-btn" data-action="inc" data-id="${esc(it.id)}" aria-label="增加數量">+</button>
+            </div>
+          </div>
+        </article>
+      `;
     }
 
     function renderInventory() {
@@ -2870,57 +3311,28 @@
         return;
       }
 
-      grid.innerHTML = filtered.map((it) => {
-        const low = isLowStock(it);
-        const ex = getExpiryInfo(it.expiryDate);
-        const cardCls = ex?.type === "expired" ? "is-expired" : (low ? "is-low" : "");
-        const imgUrl = safeImageUrl(it.imageUrl);
-        const catLabel = it.subCategory ? `${it.category} · ${it.subCategory}` : it.category;
-        const tags = [];
-        tags.push(`<span class="tag">${esc(getCatIcon(it.category))} ${esc(catLabel)}</span>`);
-        if (it.spec) tags.push(`<span class="tag spec">${esc(it.spec)}</span>`);
-        if (it.location) {
-          tags.push(`<button type="button" class="tag loc-btn" data-action="filter-loc" data-loc="${esc(it.location)}">📍 ${esc(it.location)}</button>`);
-        }
-        if (low) tags.push(`<span class="tag low">低庫存</span>`);
-        if (ex) {
-          const exCls = ex.type === "expired" ? "expired" : (ex.type === "soon" ? "soon" : "");
-          tags.push(`<span class="tag ${exCls}">${esc(ex.label)}</span>`);
-        }
-
-        const extraParts = [];
-        if (it.store) extraParts.push(`🏪 ${esc(it.store)}`);
-        if (it.price) {
-          const pText = /^hk\$|\$/i.test(String(it.price).trim()) ? String(it.price).trim() : `HK$${String(it.price).trim()}`;
-          extraParts.push(`💰 ${esc(pText)}`);
-        }
-        if (it.purchaseDate) extraParts.push(`📅 購入 ${esc(it.purchaseDate)}`);
-        if (it.barcode) extraParts.push(`🔖 ${esc(it.barcode)}`);
-
-        return `
-          <article class="item-card ${cardCls}">
-            <div class="item-top">
-              ${imgUrl ? `<img class="item-thumb" src="${esc(imgUrl)}" loading="lazy" alt="${esc(it.name)}" onerror="this.style.display='none'" />` : ""}
-              <div class="item-title-wrap">
-                ${it.brand ? `<div class="item-brand-line">${esc(it.brand)}</div>` : ""}
-                <h3 class="item-name">${esc(it.name)}</h3>
-                <div class="item-meta">${tags.join("")}</div>
-              </div>
-              <button type="button" class="edit-btn" data-action="edit" data-id="${esc(it.id)}">編輯</button>
+      if (state.sortBy === "category") {
+        const groups = new Map();
+        filtered.forEach((it) => {
+          const key = it.category || "未分類";
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(it);
+        });
+        const chunks = [];
+        groups.forEach((list, catName) => {
+          chunks.push(`
+            <div class="cat-group-header">
+              <span>${esc(getCatIcon(catName))} ${esc(catName)}</span>
+              <span class="cat-group-count">${list.length} 件</span>
             </div>
-            ${extraParts.length > 0 ? `<div class="item-extra">${extraParts.map((x) => `<span>${x}</span>`).join("")}</div>` : ""}
-            ${it.note ? `<p class="item-note">${esc(it.note)}</p>` : ""}
-            <div class="item-bottom">
-              <div class="qty-info">提醒門檻 ≤ ${esc(it.minQty)} ${esc(it.unit)}</div>
-              <div class="stepper">
-                <button type="button" class="step-btn" data-action="dec" data-id="${esc(it.id)}" aria-label="減少數量">−</button>
-                <span class="qty-display">${esc(it.qty)} ${esc(it.unit)}</span>
-                <button type="button" class="step-btn" data-action="inc" data-id="${esc(it.id)}" aria-label="增加數量">+</button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
+          `);
+          list.forEach((it) => chunks.push(renderItemCardHtml(it)));
+        });
+        grid.innerHTML = chunks.join("");
+        return;
+      }
+
+      grid.innerHTML = filtered.map((it) => renderItemCardHtml(it)).join("");
     }
 
     function renderRestock() {
@@ -3096,8 +3508,11 @@
 
       document.getElementById("f-qty").value = item ? item.qty : 1;
       document.getElementById("f-unit").value = item ? (item.unit || "件") : "件";
+      document.getElementById("f-need-restock").checked = item ? isNeedRestock(item) : true;
       document.getElementById("f-min").value = item ? (item.minQty ?? 1) : 1;
-      document.getElementById("f-expiry").value = item ? (item.expiryDate || "") : "";
+      syncRestockToggleUI();
+
+      setModalExpiry(item ? (item.expiryDate || "") : "");
 
       const storeVal = item ? (item.store || "") : "";
       document.getElementById("f-store").value = storeVal;
@@ -3467,6 +3882,67 @@
         showToast("已清空示範物品");
       });
 
+      // Modal: Restock Toggle
+      document.getElementById("f-need-restock").addEventListener("change", syncRestockToggleUI);
+
+      // Modal: Smart Expiry Date Events
+      const handleExpiryDropdownChange = () => {
+        const yVal = document.getElementById("exp-year").value;
+        const mVal = document.getElementById("exp-month").value;
+        const dVal = document.getElementById("exp-day").value;
+        if (!yVal && !mVal) {
+          setModalExpiry("");
+          return;
+        }
+        const y = Number(yVal) || new Date().getFullYear();
+        const m = Number(mVal) || (new Date().getMonth() + 1);
+        const maxD = getDaysInMonth(y, m);
+        const d = dVal ? Math.min(Number(dVal), maxD) : maxD;
+        setModalExpiry(`${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`);
+      };
+
+      document.getElementById("exp-year").addEventListener("change", handleExpiryDropdownChange);
+      document.getElementById("exp-month").addEventListener("change", handleExpiryDropdownChange);
+      document.getElementById("exp-day").addEventListener("change", handleExpiryDropdownChange);
+
+      document.getElementById("f-expiry-native").addEventListener("change", (e) => {
+        setModalExpiry(e.target.value);
+      });
+
+      document.getElementById("btn-exp-clear").addEventListener("click", () => {
+        setModalExpiry("");
+      });
+
+      document.getElementById("exp-chips").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-exp-add]");
+        if (!btn) return;
+        const [unit, amt] = btn.dataset.expAdd.split(":");
+        const result = addDurationFromToday(unit, Number(amt));
+        setModalExpiry(result);
+      });
+
+      const expQuickInput = document.getElementById("exp-quick-input");
+      expQuickInput.addEventListener("input", () => {
+        const raw = expQuickInput.value.trim();
+        if (!raw) return;
+        const digits = raw.replace(/\D/g, "");
+        if ((digits.length === 4 || digits.length === 6 || digits.length === 8) && !/[-/.]/.test(raw)) {
+          const parsed = parseQuickExpiryInput(raw);
+          if (parsed) setModalExpiry(parsed, "quick");
+        }
+      });
+
+      expQuickInput.addEventListener("change", () => {
+        const raw = expQuickInput.value.trim();
+        if (!raw) return;
+        const parsed = parseQuickExpiryInput(raw);
+        if (parsed) {
+          setModalExpiry(parsed);
+        } else {
+          showToast("日期格式未能辨識，請輸入如 2708（月底）或 270815");
+        }
+      });
+
       // Modal: Item Image & Official Search
       document.getElementById("btn-item-cam").addEventListener("click", () => document.getElementById("item-cam-input").click());
       document.getElementById("btn-item-gal").addEventListener("click", () => document.getElementById("item-gal-input").click());
@@ -3610,6 +4086,14 @@
         const id = document.getElementById("f-id").value || genId("it");
         const name = document.getElementById("f-name").value.trim();
         if (!name) return;
+
+        // 若用戶喺快打格輸入咗日期但未離開焦點，先即時解析
+        const quickRaw = document.getElementById("exp-quick-input").value.trim();
+        if (quickRaw) {
+          const parsedQuick = parseQuickExpiryInput(quickRaw);
+          if (parsedQuick) document.getElementById("f-expiry").value = parsedQuick;
+        }
+
         const typedUrl = document.getElementById("f-image-url").value.trim();
         const finalImg = safeImageUrl(typedUrl) || safeImageUrl(state.modalImageUrl);
 
@@ -3623,6 +4107,7 @@
           location: document.getElementById("f-location").value.trim(),
           qty: Math.max(0, Number(document.getElementById("f-qty").value) || 0),
           unit: document.getElementById("f-unit").value.trim() || "件",
+          needRestock: document.getElementById("f-need-restock").checked,
           minQty: Math.max(0, Number(document.getElementById("f-min").value) || 0),
           expiryDate: document.getElementById("f-expiry").value,
           store: document.getElementById("f-store").value.trim(),
@@ -3891,6 +4376,7 @@
               qty: Number(m.qty) || 1,
               minQty: 1,
               unit: m.unit || "件",
+              needRestock: true,
               expiryDate: "",
               store: "",
               price: "",
@@ -4086,6 +4572,7 @@
               qty: c.qty,
               minQty: 1,
               unit: c.unit || "件",
+              needRestock: true,
               expiryDate: c.expiryDate || "",
               store: "",
               price: "",
@@ -4171,6 +4658,7 @@
               brand: String(it.brand || ""),
               spec: String(it.spec || ""),
               subCategory: String(it.subCategory || ""),
+              needRestock: it.needRestock !== false,
               store: String(it.store || ""),
               price: String(it.price || ""),
               purchaseDate: String(it.purchaseDate || ""),
